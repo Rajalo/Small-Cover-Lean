@@ -1,0 +1,2011 @@
+Lemmas 2 and 33. Embedded boundary crossing rules and scalar work.
+def SmallCover.Draft.Ray.VerticalParity : {n : ℕ} →
+  (Fin n → SmallCover.Draft.Grid.Triple) → Set SmallCover.Point3 → Prop :=
+fun {n} M P =>
+  ∀ x ∉ frontier P,
+    (∀ (i : Fin n), SmallCover.Draft.Ray.avoids (M i) x) →
+      ({i | SmallCover.Draft.Ray.onRay (M i) x}.card % 2 = 1 ↔ x ∈ interior P)
+def SmallCover.Draft.Ray.PolygonParity : {n : ℕ} →
+  (Fin n → SmallCover.Draft.Ray.Edge) → Set SmallCover.Draft.Plane → Prop :=
+fun {n} E P =>
+  ∀ x ∉ frontier P,
+    (∀ (k : Fin n) (v : Fin 2), x.1 ≠ ↑(E k v 0)) →
+      ({k | SmallCover.Draft.Ray.up (E k) x}.card % 2 = 1 ↔ x ∈ interior P)
+structure SmallCover.Draft.Ray.Run (α : Type) : Type
+number of parameters: 1
+fields:
+  SmallCover.Draft.Ray.Run.val : α
+  SmallCover.Draft.Ray.Run.work : ℕ
+constructor:
+  SmallCover.Draft.Ray.Run.mk {α : Type} (val : α) (work : ℕ) : SmallCover.Draft.Ray.Run α
+def SmallCover.Draft.Ray.bitCharge : ℕ → ℕ → ℕ :=
+fun W t => t * (W + 1) ^ 3
+def SmallCover.Draft.Planar.calls : ℕ → ℕ → ℕ → ℕ :=
+fun t b a => 1 + t + b + t * b + a + 2 * a * a
+def SmallCover.Draft.Planar.blockCost : ℕ → ℕ → ℕ :=
+fun N q => 512 * (N + q + 1) ^ 8
+Lemmas 5 and 38. Integer counting and sign enumeration.
+structure SmallCover.Draft.Lattice.Counter : Type
+number of parameters: 0
+fields:
+  SmallCover.Draft.Lattice.Counter.count : ℕ → SmallCover.Draft.Lattice.Rows → ℕ
+  SmallCover.Draft.Lattice.Counter.exactCount : SmallCover.ExactCodeCounter self.count
+  SmallCover.Draft.Lattice.Counter.time : ℕ → SmallCover.Draft.Lattice.Rows → ℕ
+  SmallCover.Draft.Lattice.Counter.C : ℕ
+  SmallCover.Draft.Lattice.Counter.degree : ℕ
+  SmallCover.Draft.Lattice.Counter.bounded : ∀ {H L W : ℕ} (r : SmallCover.Draft.Lattice.Rows),
+      H ≤ 2 ^ L → (∀ x ∈ r, x.Bits W) → self.time H r ≤ self.C * ((List.length r + 10) * (W + L + 2)) ^ self.degree
+constructor:
+  SmallCover.Draft.Lattice.Counter.mk (count : ℕ → SmallCover.Draft.Lattice.Rows → ℕ)
+    (exactCount : SmallCover.ExactCodeCounter count) (time : ℕ → SmallCover.Draft.Lattice.Rows → ℕ) (C degree : ℕ)
+    (bounded :
+      ∀ {H L W : ℕ} (r : SmallCover.Draft.Lattice.Rows),
+        H ≤ 2 ^ L → (∀ x ∈ r, x.Bits W) → time H r ≤ C * ((List.length r + 10) * (W + L + 2)) ^ degree) :
+    SmallCover.Draft.Lattice.Counter
+def SmallCover.Draft.Lattice.fmBlock : ℕ → ℕ :=
+fun r => 4096 * (2 * r + 1) ^ 8
+def SmallCover.Draft.Lattice.fmWidth : ℕ → ℕ → ℕ :=
+fun r W => 10000 * (W + 1) + 256 * (r + 1)
+def SmallCover.Draft.History.block : ℕ → ℕ → ℕ :=
+fun n t =>
+  16384 * (SmallCover.Draft.History.eCap n t + 1) * (SmallCover.Draft.History.cellsCap n + 1) ^ 4 *
+    (SmallCover.Draft.History.bCap n t + 1) ^ 2
+Lemma 9. Earlier optional route via subdivision.
+structure SmallCover.Draft.Stars.Complex3.Valid {I : Type} (T : SmallCover.Draft.Stars.Complex3 I)
+  (F : I → Set SmallCover.Draft.Stars.Space) : Prop
+number of parameters: 3
+fields:
+  SmallCover.Draft.Stars.Complex3.Valid.large : ∀ (i : I), F i ⊆ T.window
+  SmallCover.Draft.Stars.Complex3.Valid.opened : IsOpen T.window
+  SmallCover.Draft.Stars.Complex3.Valid.dense : T.window ⊆ closure (⋃ j, T.region j)
+  SmallCover.Draft.Stars.Complex3.Valid.uniform : ∀ (i : I) (j : Fin T.tets),
+      ∀ x ∈ T.region j, T.label i j = true ↔ x ∈ F i
+  SmallCover.Draft.Stars.Complex3.Valid.proper : ∀ (f : Fin T.walls),
+      ∃ j, SmallCover.Draft.Events.faceNormal (SmallCover.Draft.Grid.tripleFrame (T.tri f)) j ≠ 0
+  SmallCover.Draft.Stars.Complex3.Valid.compatible : ∀ (f g : Fin T.walls),
+      f ≠ g →
+        SmallCover.Draft.Stars.Complex3.commonFaces (T.tri f) (T.tri g) ∧
+          SmallCover.Draft.Stars.faceSet (T.tri f) ≠ SmallCover.Draft.Stars.faceSet (T.tri g)
+  SmallCover.Draft.Stars.Complex3.Valid.faces : ∀ (f : Fin T.walls),
+      SmallCover.Draft.Stars.faceSet (T.tri f) ⊆ closure (T.region (T.left f)) ∩ closure (T.region (T.right f))
+  SmallCover.Draft.Stars.Complex3.Valid.star : ∀ x ∈ T.window,
+      ∀ (a b : Fin T.tets), x ∈ closure (T.region a) → x ∈ closure (T.region b) → Relation.ReflTransGen (T.stepAt x) a b
+constructor:
+  SmallCover.Draft.Stars.Complex3.Valid.mk {I : Type} {T : SmallCover.Draft.Stars.Complex3 I}
+    {F : I → Set SmallCover.Draft.Stars.Space} (large : ∀ (i : I), F i ⊆ T.window) (opened : IsOpen T.window)
+    (dense : T.window ⊆ closure (⋃ j, T.region j))
+    (uniform : ∀ (i : I) (j : Fin T.tets), ∀ x ∈ T.region j, T.label i j = true ↔ x ∈ F i)
+    (proper :
+      ∀ (f : Fin T.walls), ∃ j, SmallCover.Draft.Events.faceNormal (SmallCover.Draft.Grid.tripleFrame (T.tri f)) j ≠ 0)
+    (compatible :
+      ∀ (f g : Fin T.walls),
+        f ≠ g →
+          SmallCover.Draft.Stars.Complex3.commonFaces (T.tri f) (T.tri g) ∧
+            SmallCover.Draft.Stars.faceSet (T.tri f) ≠ SmallCover.Draft.Stars.faceSet (T.tri g))
+    (faces :
+      ∀ (f : Fin T.walls),
+        SmallCover.Draft.Stars.faceSet (T.tri f) ⊆ closure (T.region (T.left f)) ∩ closure (T.region (T.right f)))
+    (star :
+      ∀ x ∈ T.window,
+        ∀ (a b : Fin T.tets),
+          x ∈ closure (T.region a) → x ∈ closure (T.region b) → Relation.ReflTransGen (T.stepAt x) a b) :
+    T.Valid F
+structure SmallCover.Draft.Stars.Subdivision : Type 1
+number of parameters: 0
+fields:
+  SmallCover.Draft.Stars.Subdivision.C : ℕ
+  SmallCover.Draft.Stars.Subdivision.degree : ℕ
+  SmallCover.Draft.Stars.Subdivision.build : {ι : Type} →
+      List ι → SmallCover.Draft.Stars.Hulls ι → SmallCover.Draft.Ray.Run (SmallCover.Draft.Stars.Complex3 ι)
+  SmallCover.Draft.Stars.Subdivision.correct : ∀ {ι : Type} (ids : List ι) (F : SmallCover.Draft.Stars.Hulls ι),
+      (∀ (i : ι), i ∈ ids) → 0 < F.den → (self.build ids F).val.Valid F.piece
+  SmallCover.Draft.Stars.Subdivision.written : ∀ {ι : Type} (ids : List ι) (F : SmallCover.Draft.Stars.Hulls ι),
+      (∀ (i : ι), i ∈ ids) →
+        0 < F.den → SmallCover.Draft.Events.inputHeight (self.build ids F).val.tri (self.build ids F).work
+  SmallCover.Draft.Stars.Subdivision.bound : ∀ {ι : Type} (ids : List ι) (F : SmallCover.Draft.Stars.Hulls ι) (w : ℕ),
+      (∀ (i : ι), i ∈ ids) →
+        F.sized w →
+          let P := SmallCover.Draft.Stars.overlayBudget self.C self.degree ids.length w;
+          let r := self.build ids F;
+          r.work ≤ P ∧ r.val.walls ≤ P ∧ r.val.tets ≤ P ∧ SmallCover.Draft.Events.inputHeight r.val.tri P
+constructor:
+  SmallCover.Draft.Stars.Subdivision.mk (C degree : ℕ)
+    (build :
+      {ι : Type} →
+        List ι → SmallCover.Draft.Stars.Hulls ι → SmallCover.Draft.Ray.Run (SmallCover.Draft.Stars.Complex3 ι))
+    (correct :
+      ∀ {ι : Type} (ids : List ι) (F : SmallCover.Draft.Stars.Hulls ι),
+        (∀ (i : ι), i ∈ ids) → 0 < F.den → (build ids F).val.Valid F.piece)
+    (written :
+      ∀ {ι : Type} (ids : List ι) (F : SmallCover.Draft.Stars.Hulls ι),
+        (∀ (i : ι), i ∈ ids) → 0 < F.den → SmallCover.Draft.Events.inputHeight (build ids F).val.tri (build ids F).work)
+    (bound :
+      ∀ {ι : Type} (ids : List ι) (F : SmallCover.Draft.Stars.Hulls ι) (w : ℕ),
+        (∀ (i : ι), i ∈ ids) →
+          F.sized w →
+            let P := SmallCover.Draft.Stars.overlayBudget C degree ids.length w;
+            let r := build ids F;
+            r.work ≤ P ∧ r.val.walls ≤ P ∧ r.val.tets ≤ P ∧ SmallCover.Draft.Events.inputHeight r.val.tri P) :
+    SmallCover.Draft.Stars.Subdivision
+def SmallCover.Draft.Stars.printerCost : ℕ → ℕ → ℕ :=
+fun B m =>
+  SmallCover.Draft.Ray.bitCharge (256 * (SmallCover.Draft.Stars.recordWidth B m + 1))
+    (64 * (2 * m + 1) ^ 2 + m * 16 * 3 * (512 + 64 * (2 * m + 1)))
+Lemmas 17 through 19. Geometry, the ordinary single-plane operation and batch charges.
+structure SmallCover.Draft.Clip.Collars (S : Type) : Type
+number of parameters: 1
+fields:
+  SmallCover.Draft.Clip.Collars.inn : S → Set SmallCover.Draft.Stars.Space
+  SmallCover.Draft.Clip.Collars.out : S → Set SmallCover.Draft.Stars.Space
+  SmallCover.Draft.Clip.Collars.band : S → Set SmallCover.Draft.Stars.Space
+  SmallCover.Draft.Clip.Collars.inside : ∀ (s : S), IsOpen (self.inn s)
+  SmallCover.Draft.Clip.Collars.outside : ∀ (s : S), IsOpen (self.out s)
+  SmallCover.Draft.Clip.Collars.apart : ∀ (s : S), Disjoint (self.inn s) (self.out s)
+  SmallCover.Draft.Clip.Collars.surrounds : ∀ (s : S), (self.inn s ∪ self.out s)ᶜ ⊆ self.band s
+  SmallCover.Draft.Clip.Collars.wide : ∀ (s : S), IsOpen (self.band s)
+  SmallCover.Draft.Clip.Collars.joined : ∀ (s : S), IsConnected (self.band s)
+  SmallCover.Draft.Clip.Collars.separate : ∀ (s t : S), s ≠ t → Disjoint (self.band s) (self.band t)
+  SmallCover.Draft.Clip.Collars.twoIn : ∀ (s : S), IsConnected (self.band s ∩ self.inn s)
+  SmallCover.Draft.Clip.Collars.twoOut : ∀ (s : S), IsConnected (self.band s ∩ self.out s)
+  SmallCover.Draft.Clip.Collars.base : SmallCover.Draft.Stars.Space
+  SmallCover.Draft.Clip.Collars.farSide : ∀ (s : S), self.base ∈ self.out s
+constructor:
+  SmallCover.Draft.Clip.Collars.mk {S : Type} (inn out band : S → Set SmallCover.Draft.Stars.Space)
+    (inside : ∀ (s : S), IsOpen (inn s)) (outside : ∀ (s : S), IsOpen (out s))
+    (apart : ∀ (s : S), Disjoint (inn s) (out s)) (surrounds : ∀ (s : S), (inn s ∪ out s)ᶜ ⊆ band s)
+    (wide : ∀ (s : S), IsOpen (band s)) (joined : ∀ (s : S), IsConnected (band s))
+    (separate : ∀ (s t : S), s ≠ t → Disjoint (band s) (band t)) (twoIn : ∀ (s : S), IsConnected (band s ∩ inn s))
+    (twoOut : ∀ (s : S), IsConnected (band s ∩ out s)) (base : SmallCover.Draft.Stars.Space)
+    (farSide : ∀ (s : S), base ∈ out s) : SmallCover.Draft.Clip.Collars S
+structure SmallCover.Draft.Clip.Surface : Type
+number of parameters: 0
+fields:
+  SmallCover.Draft.Clip.Surface.material : Set SmallCover.Draft.Stars.Space
+  SmallCover.Draft.Clip.Surface.op : IsOpen self.material
+  SmallCover.Draft.Clip.Surface.n : ℕ
+  SmallCover.Draft.Clip.Surface.count : ℕ
+  SmallCover.Draft.Clip.Surface.C : SmallCover.Draft.Clip.Collars (Fin self.count)
+  SmallCover.Draft.Clip.Surface.side : ∀ (s : Fin self.count), (self.C.inn s ∪ self.C.out s)ᶜ = frontier (self.C.inn s)
+  SmallCover.Draft.Clip.Surface.walls : ⋃ s, frontier (self.C.inn s) = frontier self.material
+  SmallCover.Draft.Clip.Surface.co : ∀ (s : Fin self.count), IsCompact (closure (self.C.inn s))
+  SmallCover.Draft.Clip.Surface.exterior : self.C.base ∉ self.material
+  SmallCover.Draft.Clip.Surface.panels : (s : Fin self.count) → SmallCover.Draft.Clip.Panels (frontier (self.C.inn s))
+  SmallCover.Draft.Clip.Surface.faces : Fin self.count → List SmallCover.Draft.Clip.Facet
+  SmallCover.Draft.Clip.Surface.linear : self.count + ∑ s, ((self.panels s).verts.card + (self.faces s).length) ≤
+      5 * self.n
+  SmallCover.Draft.Clip.Surface.volume : ∀ (s : Fin self.count),
+      ∃ v,
+        0 < v ∧
+          (List.map SmallCover.Draft.Clip.signed (self.faces s)).sum =
+            if (self.C.band s ∩ self.C.inn s ∩ self.material).Nonempty then v else -v
+constructor:
+  SmallCover.Draft.Clip.Surface.mk (material : Set SmallCover.Draft.Stars.Space) (op : IsOpen material) (n count : ℕ)
+    (C : SmallCover.Draft.Clip.Collars (Fin count))
+    (side : ∀ (s : Fin count), (C.inn s ∪ C.out s)ᶜ = frontier (C.inn s))
+    (walls : ⋃ s, frontier (C.inn s) = frontier material) (co : ∀ (s : Fin count), IsCompact (closure (C.inn s)))
+    (exterior : C.base ∉ material) (panels : (s : Fin count) → SmallCover.Draft.Clip.Panels (frontier (C.inn s)))
+    (faces : Fin count → List SmallCover.Draft.Clip.Facet)
+    (linear : count + ∑ s, ((panels s).verts.card + (faces s).length) ≤ 5 * n)
+    (volume :
+      ∀ (s : Fin count),
+        ∃ v,
+          0 < v ∧
+            (List.map SmallCover.Draft.Clip.signed (faces s)).sum =
+              if (C.band s ∩ C.inn s ∩ material).Nonempty then v else -v) :
+    SmallCover.Draft.Clip.Surface
+structure SmallCover.Draft.Clip.Position.Simplicial {n : ℕ} (M : Fin n → SmallCover.Draft.Grid.Triple)
+  (U : Set SmallCover.Draft.Stars.Space) : Prop
+number of parameters: 3
+fields:
+  SmallCover.Draft.Clip.Position.Simplicial.front : ∀ (x : SmallCover.Draft.Stars.Space),
+      x ∈ frontier U ↔ ∃ i, x ∈ SmallCover.Draft.Clip.Position.simplex (M i)
+  SmallCover.Draft.Clip.Position.Simplicial.proper : ∀ (i : Fin n),
+      ∃ j, SmallCover.Draft.Events.faceNormal (SmallCover.Draft.Grid.tripleFrame (M i)) j ≠ 0
+  SmallCover.Draft.Clip.Position.Simplicial.shared : ∀ (x : SmallCover.Draft.Stars.Space)
+      (i j : SmallCover.Draft.Clip.Position.FaceId n),
+      x ∈ SmallCover.Draft.Clip.Position.simplex (SmallCover.Draft.Clip.Position.allFaces M i) →
+        x ∈ SmallCover.Draft.Clip.Position.simplex (SmallCover.Draft.Clip.Position.allFaces M j) →
+          ∃ k,
+            x ∈ SmallCover.Draft.Clip.Position.simplex (SmallCover.Draft.Clip.Position.allFaces M k) ∧
+              SmallCover.Draft.Clip.Position.vertices (SmallCover.Draft.Clip.Position.allFaces M k) ⊆
+                  SmallCover.Draft.Clip.Position.vertices (SmallCover.Draft.Clip.Position.allFaces M i) ∧
+                SmallCover.Draft.Clip.Position.vertices (SmallCover.Draft.Clip.Position.allFaces M k) ⊆
+                  SmallCover.Draft.Clip.Position.vertices (SmallCover.Draft.Clip.Position.allFaces M j)
+constructor:
+  SmallCover.Draft.Clip.Position.Simplicial.mk {n : ℕ} {M : Fin n → SmallCover.Draft.Grid.Triple}
+    {U : Set SmallCover.Draft.Stars.Space}
+    (front :
+      ∀ (x : SmallCover.Draft.Stars.Space), x ∈ frontier U ↔ ∃ i, x ∈ SmallCover.Draft.Clip.Position.simplex (M i))
+    (proper : ∀ (i : Fin n), ∃ j, SmallCover.Draft.Events.faceNormal (SmallCover.Draft.Grid.tripleFrame (M i)) j ≠ 0)
+    (shared :
+      ∀ (x : SmallCover.Draft.Stars.Space) (i j : SmallCover.Draft.Clip.Position.FaceId n),
+        x ∈ SmallCover.Draft.Clip.Position.simplex (SmallCover.Draft.Clip.Position.allFaces M i) →
+          x ∈ SmallCover.Draft.Clip.Position.simplex (SmallCover.Draft.Clip.Position.allFaces M j) →
+            ∃ k,
+              x ∈ SmallCover.Draft.Clip.Position.simplex (SmallCover.Draft.Clip.Position.allFaces M k) ∧
+                SmallCover.Draft.Clip.Position.vertices (SmallCover.Draft.Clip.Position.allFaces M k) ⊆
+                    SmallCover.Draft.Clip.Position.vertices (SmallCover.Draft.Clip.Position.allFaces M i) ∧
+                  SmallCover.Draft.Clip.Position.vertices (SmallCover.Draft.Clip.Position.allFaces M k) ⊆
+                    SmallCover.Draft.Clip.Position.vertices (SmallCover.Draft.Clip.Position.allFaces M j)) :
+    SmallCover.Draft.Clip.Position.Simplicial M U
+structure SmallCover.Draft.Clip.Position.Embedded (D : SmallCover.Draft.Clip.Surface) : Prop
+number of parameters: 1
+fields:
+  SmallCover.Draft.Clip.Position.Embedded.compact : IsCompact (closure D.material)
+  SmallCover.Draft.Clip.Position.Embedded.solid : interior (closure D.material) = D.material
+  SmallCover.Draft.Clip.Position.Embedded.size : (SmallCover.Draft.Clip.Position.faceList D).length ≤ 5 * D.n
+  SmallCover.Draft.Clip.Position.Embedded.verts : ∀ (s : Fin D.count),
+      ↑(D.panels s).verts = ⋃ f ∈ D.faces s, SmallCover.Draft.Clip.Position.corners f
+  SmallCover.Draft.Clip.Position.Embedded.mesh : ∀ (s : Fin D.count),
+      frontier (D.C.inn s) = ⋃ f ∈ D.faces s, SmallCover.Draft.Clip.Position.panel f
+  SmallCover.Draft.Clip.Position.Embedded.proper : ∀ f ∈ SmallCover.Draft.Clip.Position.faceList D,
+      ∃ x, SmallCover.Draft.Stars.vol f.1 f.2.1 f.2.2 x ≠ 0
+  SmallCover.Draft.Clip.Position.Embedded.shared : List.Pairwise
+      (fun f g =>
+        SmallCover.Draft.Clip.Position.panel f ≠ SmallCover.Draft.Clip.Position.panel g ∧
+          SmallCover.Draft.Clip.Position.panel f ∩ SmallCover.Draft.Clip.Position.panel g =
+            (convexHull ℝ) (SmallCover.Draft.Clip.Position.corners f ∩ SmallCover.Draft.Clip.Position.corners g))
+      (SmallCover.Draft.Clip.Position.faceList D)
+  SmallCover.Draft.Clip.Position.Embedded.outward : ∀ f ∈ SmallCover.Draft.Clip.Position.faceList D,
+      ∀ (a b c : ℝ),
+        0 < a →
+          0 < b →
+            0 < c →
+              a + b + c = 1 →
+                ∀ᶠ (y : SmallCover.Draft.Stars.Space) in nhds (a • f.1 + b • f.2.1 + c • f.2.2),
+                  y ∈ D.material ↔ SmallCover.Draft.Stars.vol f.1 f.2.1 f.2.2 y < 0
+  SmallCover.Draft.Clip.Position.Embedded.flat : ∀ x ∈ frontier D.material,
+      ∃ U V, IsOpen U ∧ IsOpen V ∧ x ∈ U ∧ ∃ h, ∀ (y : ↑U), ↑y ∈ D.material ↔ ↑(h y) 0 < 0
+constructor:
+  SmallCover.Draft.Clip.Position.Embedded.mk {D : SmallCover.Draft.Clip.Surface}
+    (compact : IsCompact (closure D.material)) (solid : interior (closure D.material) = D.material)
+    (size : (SmallCover.Draft.Clip.Position.faceList D).length ≤ 5 * D.n)
+    (verts : ∀ (s : Fin D.count), ↑(D.panels s).verts = ⋃ f ∈ D.faces s, SmallCover.Draft.Clip.Position.corners f)
+    (mesh : ∀ (s : Fin D.count), frontier (D.C.inn s) = ⋃ f ∈ D.faces s, SmallCover.Draft.Clip.Position.panel f)
+    (proper : ∀ f ∈ SmallCover.Draft.Clip.Position.faceList D, ∃ x, SmallCover.Draft.Stars.vol f.1 f.2.1 f.2.2 x ≠ 0)
+    (shared :
+      List.Pairwise
+        (fun f g =>
+          SmallCover.Draft.Clip.Position.panel f ≠ SmallCover.Draft.Clip.Position.panel g ∧
+            SmallCover.Draft.Clip.Position.panel f ∩ SmallCover.Draft.Clip.Position.panel g =
+              (convexHull ℝ) (SmallCover.Draft.Clip.Position.corners f ∩ SmallCover.Draft.Clip.Position.corners g))
+        (SmallCover.Draft.Clip.Position.faceList D))
+    (outward :
+      ∀ f ∈ SmallCover.Draft.Clip.Position.faceList D,
+        ∀ (a b c : ℝ),
+          0 < a →
+            0 < b →
+              0 < c →
+                a + b + c = 1 →
+                  ∀ᶠ (y : SmallCover.Draft.Stars.Space) in nhds (a • f.1 + b • f.2.1 + c • f.2.2),
+                    y ∈ D.material ↔ SmallCover.Draft.Stars.vol f.1 f.2.1 f.2.2 y < 0)
+    (flat :
+      ∀ x ∈ frontier D.material, ∃ U V, IsOpen U ∧ IsOpen V ∧ x ∈ U ∧ ∃ h, ∀ (y : ↑U), ↑y ∈ D.material ↔ ↑(h y) 0 < 0) :
+    SmallCover.Draft.Clip.Position.Embedded D
+def SmallCover.Draft.Clip.Position.ordinary : Set SmallCover.Draft.Stars.Space → SmallCover.Draft.Clip.Blade → Prop :=
+fun M p =>
+  (∃ u, M ⊆ SmallCover.Draft.Clip.half p u) ∨
+    ∀ x ∈ SmallCover.Draft.Clip.plane p,
+      ∃ L,
+        SmallCover.Draft.Clip.Position.germ M x L ∧ SmallCover.Draft.Clip.Position.unitNormal p.1 ∉ Submodule.span ℝ L
+structure SmallCover.Draft.Clip.Position.Marked (D : SmallCover.Draft.Clip.Surface) (p : SmallCover.Draft.Clip.Blade) :
+  Type
+number of parameters: 2
+fields:
+  SmallCover.Draft.Clip.Position.Marked.get : Bool → SmallCover.Draft.Clip.Surface
+  SmallCover.Draft.Clip.Position.Marked.n : ℕ
+  SmallCover.Draft.Clip.Position.Marked.tri : Fin self.n → SmallCover.Draft.Clip.Facet
+  SmallCover.Draft.Clip.Position.Marked.shell : (u : Bool) → Fin self.n → (self.get u).Id
+  SmallCover.Draft.Clip.Position.Marked.time : ℕ
+  SmallCover.Draft.Clip.Position.Marked.space : ℕ
+  SmallCover.Draft.Clip.Position.Marked.result : SmallCover.Draft.Clip.Position.canSlice D p →
+      ∀ (u : Bool), SmallCover.Draft.Clip.Position.Embedded (self.get u)
+  SmallCover.Draft.Clip.Position.Marked.shape : SmallCover.Draft.Clip.Position.canSlice D p →
+      ∀ (u : Bool), (self.get u).material = D.material ∩ SmallCover.Draft.Clip.half p u
+  SmallCover.Draft.Clip.Position.Marked.record : SmallCover.Draft.Clip.Position.canSlice D p →
+      ∀ (u : Bool) (i : Fin self.n),
+        SmallCover.Draft.Clip.Position.orient (self.tri i) u ∈ (self.get u).faces (self.shell u i)
+  SmallCover.Draft.Clip.Position.Marked.coplanar : SmallCover.Draft.Clip.Position.canSlice D p →
+      ∀ (i : Fin self.n), SmallCover.Draft.Clip.Position.panel (self.tri i) ⊆ SmallCover.Draft.Clip.plane p
+  SmallCover.Draft.Clip.Position.Marked.direction : SmallCover.Draft.Clip.Position.canSlice D p →
+      ∀ (i : Fin self.n) (u : Bool) (y : Fin 3 → ℝ),
+        let f := SmallCover.Draft.Clip.Position.orient (self.tri i) u;
+        SmallCover.Draft.Stars.vol f.1 f.2.1 f.2.2 y < 0 ↔ y ∈ SmallCover.Draft.Clip.half p u
+  SmallCover.Draft.Clip.Position.Marked.provenance : SmallCover.Draft.Clip.Position.canSlice D p →
+      ∀ f ∈ SmallCover.Draft.Clip.Position.faceList (self.get false),
+        SmallCover.Draft.Clip.Position.panel f ⊆ frontier D.material ∨ ∃ i, f = self.tri i
+constructor:
+  SmallCover.Draft.Clip.Position.Marked.mk {D : SmallCover.Draft.Clip.Surface} {p : SmallCover.Draft.Clip.Blade}
+    (get : Bool → SmallCover.Draft.Clip.Surface) (n : ℕ) (tri : Fin n → SmallCover.Draft.Clip.Facet)
+    (shell : (u : Bool) → Fin n → (get u).Id) (time space : ℕ)
+    (result :
+      SmallCover.Draft.Clip.Position.canSlice D p → ∀ (u : Bool), SmallCover.Draft.Clip.Position.Embedded (get u))
+    (shape :
+      SmallCover.Draft.Clip.Position.canSlice D p →
+        ∀ (u : Bool), (get u).material = D.material ∩ SmallCover.Draft.Clip.half p u)
+    (record :
+      SmallCover.Draft.Clip.Position.canSlice D p →
+        ∀ (u : Bool) (i : Fin n), SmallCover.Draft.Clip.Position.orient (tri i) u ∈ (get u).faces (shell u i))
+    (coplanar :
+      SmallCover.Draft.Clip.Position.canSlice D p →
+        ∀ (i : Fin n), SmallCover.Draft.Clip.Position.panel (tri i) ⊆ SmallCover.Draft.Clip.plane p)
+    (direction :
+      SmallCover.Draft.Clip.Position.canSlice D p →
+        ∀ (i : Fin n) (u : Bool) (y : Fin 3 → ℝ),
+          let f := SmallCover.Draft.Clip.Position.orient (tri i) u;
+          SmallCover.Draft.Stars.vol f.1 f.2.1 f.2.2 y < 0 ↔ y ∈ SmallCover.Draft.Clip.half p u)
+    (provenance :
+      SmallCover.Draft.Clip.Position.canSlice D p →
+        ∀ f ∈ SmallCover.Draft.Clip.Position.faceList (get false),
+          SmallCover.Draft.Clip.Position.panel f ⊆ frontier D.material ∨ ∃ i, f = tri i) :
+    SmallCover.Draft.Clip.Position.Marked D p
+structure SmallCover.Draft.Clip.Position.Capper : Type
+number of parameters: 0
+fields:
+  SmallCover.Draft.Clip.Position.Capper.c : ℕ
+  SmallCover.Draft.Clip.Position.Capper.run : (D : SmallCover.Draft.Clip.Surface) →
+      (p : SmallCover.Draft.Clip.Blade) → SmallCover.Draft.Clip.Position.Marked D p
+  SmallCover.Draft.Clip.Position.Capper.cost : ∀ (D : SmallCover.Draft.Clip.Surface) (p : SmallCover.Draft.Clip.Blade),
+      SmallCover.Draft.Clip.Position.canSlice D p →
+        let r := self.run D p;
+        r.n ≤ 2 ^ self.c * D.n ∧
+          (∀ (u : Bool), (r.get u).n ≤ 2 ^ self.c * D.n) ∧
+            r.time ≤ 2 ^ self.c * SmallCover.Draft.Grid.sortCost D.n ∧ r.space ≤ 2 ^ self.c * D.n
+constructor:
+  SmallCover.Draft.Clip.Position.Capper.mk (c : ℕ)
+    (run :
+      (D : SmallCover.Draft.Clip.Surface) →
+        (p : SmallCover.Draft.Clip.Blade) → SmallCover.Draft.Clip.Position.Marked D p)
+    (cost :
+      ∀ (D : SmallCover.Draft.Clip.Surface) (p : SmallCover.Draft.Clip.Blade),
+        SmallCover.Draft.Clip.Position.canSlice D p →
+          let r := run D p;
+          r.n ≤ 2 ^ c * D.n ∧
+            (∀ (u : Bool), (r.get u).n ≤ 2 ^ c * D.n) ∧
+              r.time ≤ 2 ^ c * SmallCover.Draft.Grid.sortCost D.n ∧ r.space ≤ 2 ^ c * D.n) :
+    SmallCover.Draft.Clip.Position.Capper
+def SmallCover.Draft.Clip.batchCost : SmallCover.Draft.Clip.Cutter →
+  SmallCover.Draft.Clip.Surface → Finset SmallCover.Draft.Grid.Coord → ℕ → ℕ :=
+fun C D L b =>
+  let r := SmallCover.Draft.Clip.capacity C D L.card b;
+  ∑ a ∈ L, SmallCover.Draft.Clip.prepare C D a + 256 * (SmallCover.Draft.Grid.sortCost r + r)
+Lemmas 34 and 35. Planar support, exchange and the planar edge bound.
+structure SmallCover.Draft.Exchange.PlanarResults (Polygon : Set SmallCover.Draft.Exchange.XY → Prop)
+  (K : SmallCover.Draft.Exchange.RegionClass) (c : ℝ) : Prop
+number of parameters: 3
+fields:
+  SmallCover.Draft.Exchange.PlanarResults.restriction : SmallCover.Draft.Exchange.Hereditary K
+  SmallCover.Draft.Exchange.PlanarResults.representation : SmallCover.Draft.Exchange.Representation Polygon K
+  SmallCover.Draft.Exchange.PlanarResults.support : SmallCover.Draft.Exchange.DualSupport K
+  SmallCover.Draft.Exchange.PlanarResults.exchange : SmallCover.Draft.Exchange.DiscreteExchange K c
+constructor:
+  SmallCover.Draft.Exchange.PlanarResults.mk {Polygon : Set SmallCover.Draft.Exchange.XY → Prop}
+    {K : SmallCover.Draft.Exchange.RegionClass} {c : ℝ} (restriction : SmallCover.Draft.Exchange.Hereditary K)
+    (representation : SmallCover.Draft.Exchange.Representation Polygon K)
+    (support : SmallCover.Draft.Exchange.DualSupport K) (exchange : SmallCover.Draft.Exchange.DiscreteExchange K c) :
+    SmallCover.Draft.Exchange.PlanarResults Polygon K c
+def SmallCover.Draft.Exchange.Representation : (Set SmallCover.Draft.Exchange.XY → Prop) →
+  SmallCover.Draft.Exchange.RegionClass → Prop :=
+fun Polygon K =>
+  ∀ (P : Set SmallCover.Draft.Exchange.XY),
+    Polygon P →
+      ∀ (a : ℝ),
+        0 < a →
+          ∀ {I : Type} [inst : Fintype I] (A : I → Set SmallCover.Draft.Exchange.XY),
+            Function.Injective A →
+              (∀ (i : I), SmallCover.Draft.Exchange.completeAt P a (A i)) →
+                P ⊆ ⋃ i, A i →
+                  ∃ R, K I R ∧ ∀ x ∈ interior P, (∀ (i : I), x ∉ frontier (A i)) → ∃ y, ∀ (i : I), x ∈ A i ↔ y ∈ R i
+def SmallCover.Draft.Exchange.DualSupport : SmallCover.Draft.Exchange.RegionClass → Prop :=
+fun K =>
+  ∀ {I : Type} [inst : Fintype I] [inst_1 : DecidableEq I] (R : I → Set SmallCover.Draft.Exchange.XY),
+    K I R →
+      ∀ (T : Finset I),
+        ∃ G,
+          Nonempty (SmallCover.Draft.Density.Drawing G) ∧
+            ∀ (x : SmallCover.Draft.Exchange.XY),
+              ∀ u ∈ SmallCover.Draft.Exchange.atPoint R x ∩ T,
+                ∀ v ∈ SmallCover.Draft.Exchange.atPoint R x ∩ T,
+                  Relation.ReflTransGen (fun u y => G u y ∧ y ∈ SmallCover.Draft.Exchange.atPoint R x ∩ T) u v
+def SmallCover.Draft.Exchange.DiscreteExchange : SmallCover.Draft.Exchange.RegionClass → ℝ → Prop :=
+fun K c =>
+  ∀ {I : Type} [inst : Fintype I] [inst : DecidableEq I] (R : I → Set SmallCover.Draft.Exchange.XY),
+    K I R →
+      ∀ (Y : Set SmallCover.Draft.Exchange.XY),
+        Y.Finite →
+          ∀ (A B : Finset I),
+            SmallCover.Draft.Exchange.hits R Y A →
+              SmallCover.Draft.Exchange.hits R Y B →
+                ∀ (γ : ℝ),
+                  0 < γ →
+                    γ ≤ 1 →
+                      (1 + γ) * ↑B.card < ↑A.card →
+                        ∃ Z W,
+                          Z ⊆ A ∧
+                            W ⊆ B ∧
+                              Z.card ≤ ⌈c / γ ^ 2⌉₊ ∧ W.card < Z.card ∧ SmallCover.Draft.Exchange.hits R Y (A \ Z ∪ W)
+def SmallCover.Draft.Density.AlmostEuler : Prop :=
+∀ (V E : Type) [inst : DecidableEq V] (T : Finset V) (F : Finset E) (p : V → SmallCover.Draft.Plane) (a b : E → V)
+  (S : E → Set SmallCover.Draft.Plane),
+  Function.Injective p →
+    (∀ e ∈ F, a e ≠ b e) →
+      (Function.Injective fun e => {a e, b e}) →
+        (∀ e ∈ F, a e ∈ T ∧ b e ∈ T) →
+          (∀ e ∈ F, p (a e) ∈ S e ∧ p (b e) ∈ S e ∧ SmallCover.Draft.Density.chain (S e) (p (a e)) (p (b e))) →
+            (∀ e ∈ F, ∀ v ∈ T, v ∉ {a e, b e} → p v ∉ S e) →
+              (∀ e ∈ F, ∀ f ∈ F, Disjoint {a e, b e} {a f, b f} → Disjoint (S e) (S f)) → F.card ≤ 3 * T.card
+Lemmas 36 and 38. Polygon overlay, model checking and pricing.
+structure SmallCover.Draft.Grid.DistrictData.Diagram {t : ℕ} (O : SmallCover.Draft.Grid.DistrictData.Overlay t)
+  (P : Set SmallCover.Draft.Exchange.XY) (lines : Finset ℤ) : Type
+number of parameters: 4
+fields:
+  SmallCover.Draft.Grid.DistrictData.Diagram.D : SmallCover.CellSystem SmallCover.Draft.Exchange.XY (Fin t)
+  SmallCover.Draft.Grid.DistrictData.Diagram.sample : Fin t → SmallCover.Draft.Exchange.XY
+  SmallCover.Draft.Grid.DistrictData.Diagram.sample_mem : ∀ (i : Fin t), self.sample i ∈ self.D.region i
+  SmallCover.Draft.Grid.DistrictData.Diagram.poly : ∀ (i : Fin t), Convex ℝ (self.D.region i)
+  SmallCover.Draft.Grid.DistrictData.Diagram.face : ∀ (i j : Fin t),
+      O.face i j = true ↔ self.D.region i ⊆ closure (self.D.region j)
+  SmallCover.Draft.Grid.DistrictData.Diagram.mat : ∀ (i : Fin t),
+      ∀ x ∈ self.D.region i, O.inside i = true ↔ x ∈ interior P
+  SmallCover.Draft.Grid.DistrictData.Diagram.lower : ∀ z ∈ lines,
+      ∀ (i : Fin t), ∀ x ∈ self.D.region i, ∀ (r : Fin 2), O.above i r z = true ↔ ↑z < x r
+  SmallCover.Draft.Grid.DistrictData.Diagram.upper : ∀ z ∈ lines,
+      ∀ (i : Fin t), ∀ x ∈ self.D.region i, ∀ (r : Fin 2), O.below i r z = true ↔ x r < ↑z
+  SmallCover.Draft.Grid.DistrictData.Diagram.H : ℤ
+  SmallCover.Draft.Grid.DistrictData.Diagram.bounded : ∀ x ∈ interior P, ∀ (i : Fin 2), -↑self.H ≤ x i ∧ x i ≤ ↑self.H
+constructor:
+  SmallCover.Draft.Grid.DistrictData.Diagram.mk {t : ℕ} {O : SmallCover.Draft.Grid.DistrictData.Overlay t}
+    {P : Set SmallCover.Draft.Exchange.XY} {lines : Finset ℤ}
+    (D : SmallCover.CellSystem SmallCover.Draft.Exchange.XY (Fin t)) (sample : Fin t → SmallCover.Draft.Exchange.XY)
+    (sample_mem : ∀ (i : Fin t), sample i ∈ D.region i) (poly : ∀ (i : Fin t), Convex ℝ (D.region i))
+    (face : ∀ (i j : Fin t), O.face i j = true ↔ D.region i ⊆ closure (D.region j))
+    (mat : ∀ (i : Fin t), ∀ x ∈ D.region i, O.inside i = true ↔ x ∈ interior P)
+    (lower : ∀ z ∈ lines, ∀ (i : Fin t), ∀ x ∈ D.region i, ∀ (r : Fin 2), O.above i r z = true ↔ ↑z < x r)
+    (upper : ∀ z ∈ lines, ∀ (i : Fin t), ∀ x ∈ D.region i, ∀ (r : Fin 2), O.below i r z = true ↔ x r < ↑z) (H : ℤ)
+    (bounded : ∀ x ∈ interior P, ∀ (i : Fin 2), -↑H ≤ x i ∧ x i ≤ ↑H) :
+    SmallCover.Draft.Grid.DistrictData.Diagram O P lines
+structure SmallCover.Draft.Logic.LineOverlay (Polygon : Set SmallCover.Draft.Exchange.XY → Prop) : Type
+number of parameters: 1
+fields:
+  SmallCover.Draft.Logic.LineOverlay.C : ℕ
+  SmallCover.Draft.Logic.LineOverlay.degree : ℕ
+  SmallCover.Draft.Logic.LineOverlay.build : {n : ℕ} →
+      (Fin n → SmallCover.Draft.Ray.Edge) → Finset ℤ → SmallCover.Draft.Ray.Run SmallCover.Draft.Logic.Tables
+  SmallCover.Draft.Logic.LineOverlay.correct : {n : ℕ} →
+      {E : Fin n → SmallCover.Draft.Ray.Edge} →
+        {P : Set SmallCover.Draft.Plane} →
+          SmallCover.Draft.Ray.Boundary E P →
+            SmallCover.Draft.Logic.Presented E P →
+              Polygon (SmallCover.Draft.Logic.polyXY P) →
+                (lines : Finset ℤ) →
+                  SmallCover.Draft.Grid.DistrictData.Diagram (self.build E lines).val.snd
+                    (SmallCover.Draft.Logic.polyXY P) lines
+  SmallCover.Draft.Logic.LineOverlay.time : ∀ {n B R : ℕ} {E : Fin n → SmallCover.Draft.Ray.Edge}
+      {P : Set SmallCover.Draft.Plane},
+      SmallCover.Draft.Ray.Boundary E P →
+        Polygon (SmallCover.Draft.Logic.polyXY P) →
+          SmallCover.Draft.Ray.EdgeHeight E B →
+            ∀ (lines : Finset ℤ),
+              (∀ a ∈ lines, |a| ≤ ↑R) →
+                let u := SmallCover.Draft.Logic.overlayTime self.C self.degree n B lines.card R;
+                (self.build E lines).work ≤ u ∧ (self.build E lines).val.fst ≤ u
+constructor:
+  SmallCover.Draft.Logic.LineOverlay.mk {Polygon : Set SmallCover.Draft.Exchange.XY → Prop} (C degree : ℕ)
+    (build :
+      {n : ℕ} → (Fin n → SmallCover.Draft.Ray.Edge) → Finset ℤ → SmallCover.Draft.Ray.Run SmallCover.Draft.Logic.Tables)
+    (correct :
+      {n : ℕ} →
+        {E : Fin n → SmallCover.Draft.Ray.Edge} →
+          {P : Set SmallCover.Draft.Plane} →
+            SmallCover.Draft.Ray.Boundary E P →
+              SmallCover.Draft.Logic.Presented E P →
+                Polygon (SmallCover.Draft.Logic.polyXY P) →
+                  (lines : Finset ℤ) →
+                    SmallCover.Draft.Grid.DistrictData.Diagram (build E lines).val.snd (SmallCover.Draft.Logic.polyXY P)
+                      lines)
+    (time :
+      ∀ {n B R : ℕ} {E : Fin n → SmallCover.Draft.Ray.Edge} {P : Set SmallCover.Draft.Plane},
+        SmallCover.Draft.Ray.Boundary E P →
+          Polygon (SmallCover.Draft.Logic.polyXY P) →
+            SmallCover.Draft.Ray.EdgeHeight E B →
+              ∀ (lines : Finset ℤ),
+                (∀ a ∈ lines, |a| ≤ ↑R) →
+                  let u := SmallCover.Draft.Logic.overlayTime C degree n B lines.card R;
+                  (build E lines).work ≤ u ∧ (build E lines).val.fst ≤ u) :
+    SmallCover.Draft.Logic.LineOverlay Polygon
+structure SmallCover.Draft.Logic.ModelChecking : Type 1
+number of parameters: 0
+fields:
+  SmallCover.Draft.Logic.ModelChecking.provide : SmallCover.Draft.Logic.DecisionProvider
+  SmallCover.Draft.Logic.ModelChecking.factor : ℕ → ℕ → ℕ
+  SmallCover.Draft.Logic.ModelChecking.degree : ℕ
+  SmallCover.Draft.Logic.ModelChecking.invoke : {C : Type} →
+      [inst : Fintype C] →
+        [inst : DecidableEq C] →
+          (N : Set (Finset C)) →
+            (d b : ℕ) →
+              SmallCover.Draft.Density.rankAtMost N d →
+                SmallCover.Draft.Logic.Expansion N d →
+                  Finset C →
+                    (k : SmallCover.Draft.Logic.Shape b) →
+                      SmallCover.Draft.Logic.Domains (SmallCover.Draft.Logic.Vars ↑k.1 ↑k.2) C →
+                        SmallCover.Draft.Ray.Run Bool
+  SmallCover.Draft.Logic.ModelChecking.correct : ∀ {C : Type} [inst : Fintype C] [inst_1 : DecidableEq C]
+      (N : Set (Finset C)) (d b : ℕ) (r : SmallCover.Draft.Density.rankAtMost N d)
+      (exp : SmallCover.Draft.Logic.Expansion N d) (A : Finset C) (k : SmallCover.Draft.Logic.Shape b)
+      (D : SmallCover.Draft.Logic.Domains (SmallCover.Draft.Logic.Vars ↑k.1 ↑k.2) C),
+      (self.invoke N d b r exp A k D).val = (self.provide N d r exp).ask (SmallCover.Draft.Logic.query d ↑k.1 ↑k.2) A D
+  SmallCover.Draft.Logic.ModelChecking.bound : ∀ {C : Type} [inst : Fintype C] [inst_1 : DecidableEq C]
+      (N : Set (Finset C)) (d b : ℕ) (r : SmallCover.Draft.Density.rankAtMost N d)
+      (exp : SmallCover.Draft.Logic.Expansion N d),
+      SmallCover.Draft.Logic.CallBound (fun A k D => (self.invoke N d b r exp A k D).work)
+        (self.factor d b * (Fintype.card C + N.ncard + 1) ^ self.degree)
+constructor:
+  SmallCover.Draft.Logic.ModelChecking.mk (provide : SmallCover.Draft.Logic.DecisionProvider) (factor : ℕ → ℕ → ℕ)
+    (degree : ℕ)
+    (invoke :
+      {C : Type} →
+        [inst : Fintype C] →
+          [inst : DecidableEq C] →
+            (N : Set (Finset C)) →
+              (d b : ℕ) →
+                SmallCover.Draft.Density.rankAtMost N d →
+                  SmallCover.Draft.Logic.Expansion N d →
+                    Finset C →
+                      (k : SmallCover.Draft.Logic.Shape b) →
+                        SmallCover.Draft.Logic.Domains (SmallCover.Draft.Logic.Vars ↑k.1 ↑k.2) C →
+                          SmallCover.Draft.Ray.Run Bool)
+    (correct :
+      ∀ {C : Type} [inst : Fintype C] [inst_1 : DecidableEq C] (N : Set (Finset C)) (d b : ℕ)
+        (r : SmallCover.Draft.Density.rankAtMost N d) (exp : SmallCover.Draft.Logic.Expansion N d) (A : Finset C)
+        (k : SmallCover.Draft.Logic.Shape b)
+        (D : SmallCover.Draft.Logic.Domains (SmallCover.Draft.Logic.Vars ↑k.1 ↑k.2) C),
+        (invoke N d b r exp A k D).val = (provide N d r exp).ask (SmallCover.Draft.Logic.query d ↑k.1 ↑k.2) A D)
+    (bound :
+      ∀ {C : Type} [inst : Fintype C] [inst_1 : DecidableEq C] (N : Set (Finset C)) (d b : ℕ)
+        (r : SmallCover.Draft.Density.rankAtMost N d) (exp : SmallCover.Draft.Logic.Expansion N d),
+        SmallCover.Draft.Logic.CallBound (fun A k D => (invoke N d b r exp A k D).work)
+          (factor d b * (Fintype.card C + N.ncard + 1) ^ degree)) :
+    SmallCover.Draft.Logic.ModelChecking
+def SmallCover.Draft.Reuse.Template.charge : {J : Type} →
+  [inst : Fintype J] →
+    SmallCover.Draft.Reuse.Template J →
+      SmallCover.Draft.Lattice.Counter →
+        ℕ → ℕ → ℕ → ℕ → SmallCover.Draft.Reuse.Ev J → (SmallCover.Draft.Reuse.Template.Key J → ℕ) → ℕ :=
+fun {J} [Fintype J] T F H L W K r solve =>
+  let rows := T.inequalities H;
+  let j := Fintype.card J;
+  (SmallCover.Draft.Lattice.arrange Finset.univ.toList r T.matrix T.biasE W).work +
+        SmallCover.Draft.Reuse.Template.overhead j L W K +
+      ∑ k ∈ T.keys r, F.time H (rows k) +
+    ∑ k ∈ T.live F H r, (SmallCover.Draft.Lattice.unrankWork F H L (max L (4 * W)) (rows k) 0 + solve k)
+Boundary incidence conventions. The parity rules above follow from these input conditions.
+structure SmallCover.Draft.Events.Triangulated {n : ℕ} (M : Fin n → SmallCover.Draft.Grid.Triple)
+  (P : Set SmallCover.Point3) : Prop
+number of parameters: 3
+fields:
+  SmallCover.Draft.Events.Triangulated.regular : closure (interior P) = P
+  SmallCover.Draft.Events.Triangulated.proper : ∀ (i : Fin n),
+      ∃ j, SmallCover.Draft.Events.faceNormal (SmallCover.Draft.Grid.tripleFrame (M i)) j ≠ 0
+  SmallCover.Draft.Events.Triangulated.mesh : ∀ (x : SmallCover.Point3),
+      x ∈ frontier P ↔ ∃ i, SmallCover.Draft.Events.facePoint (M i) x
+constructor:
+  SmallCover.Draft.Events.Triangulated.mk {n : ℕ} {M : Fin n → SmallCover.Draft.Grid.Triple} {P : Set SmallCover.Point3}
+    (regular : closure (interior P) = P)
+    (proper : ∀ (i : Fin n), ∃ j, SmallCover.Draft.Events.faceNormal (SmallCover.Draft.Grid.tripleFrame (M i)) j ≠ 0)
+    (mesh : ∀ (x : SmallCover.Point3), x ∈ frontier P ↔ ∃ i, SmallCover.Draft.Events.facePoint (M i) x) :
+    SmallCover.Draft.Events.Triangulated M P
+def SmallCover.Draft.Ray.FaceIncidence : {n : ℕ} → (Fin n → SmallCover.Draft.Grid.Triple) → Prop :=
+fun {n} M =>
+  ∀ (i j : Fin n),
+    i ≠ j →
+      ∀ (z : SmallCover.Point3),
+        SmallCover.Draft.Events.facePoint (M i) z →
+          SmallCover.Draft.Events.facePoint (M j) z →
+            ∃ a b t, ∀ (k : Fin 3), (SmallCover.coordinate3 k) z = ↑(M i a k) + t * (↑(M i b k) - ↑(M i a k))
+structure SmallCover.Draft.Ray.Boundary {n : ℕ} (E : Fin n → SmallCover.Draft.Ray.Edge)
+  (P : Set SmallCover.Draft.Plane) : Prop
+number of parameters: 3
+fields:
+  SmallCover.Draft.Ray.Boundary.regular : closure (interior P) = P
+  SmallCover.Draft.Ray.Boundary.edges : ∀ (x : SmallCover.Draft.Plane),
+      x ∈ frontier P ↔ ∃ k, x ∈ SmallCover.Draft.Ray.segment (E k)
+constructor:
+  SmallCover.Draft.Ray.Boundary.mk {n : ℕ} {E : Fin n → SmallCover.Draft.Ray.Edge} {P : Set SmallCover.Draft.Plane}
+    (regular : closure (interior P) = P)
+    (edges : ∀ (x : SmallCover.Draft.Plane), x ∈ frontier P ↔ ∃ k, x ∈ SmallCover.Draft.Ray.segment (E k)) :
+    SmallCover.Draft.Ray.Boundary E P
+def SmallCover.Draft.Ray.EdgeIncidence : {n : ℕ} → (Fin n → SmallCover.Draft.Ray.Edge) → Prop :=
+fun {n} E =>
+  ∀ (i j : Fin n),
+    i ≠ j →
+      ∀ z ∈ SmallCover.Draft.Ray.segment (E i),
+        z ∈ SmallCover.Draft.Ray.segment (E j) → ∃ v, z = (↑(E i v 0), ↑(E i v 1))
+def SmallCover.Draft.Reuse.proper : {n : ℕ} → (Fin n → SmallCover.Draft.Ray.Edge) → Prop :=
+fun {n} E => ∀ (i : Fin n), E i 0 ≠ E i 1
+def SmallCover.Draft.MeshInput.inside : {n : ℕ} →
+  [inst : NeZero n] → (Fin n → SmallCover.Draft.Grid.Triple) → (Fin n → SmallCover.AffineSign) → Bool :=
+fun {n} [NeZero n] M σ => decide (∃ τ ∈ SmallCover.Draft.MeshInput.table M, SmallCover.rationalFaceFlag σ τ = true)
+def SmallCover.Draft.MeshInput.preparation : {n : ℕ} →
+  [inst : NeZero n] → (Fin n → SmallCover.Draft.Grid.Triple) → ℕ → ℕ :=
+fun {n} [NeZero n] M B =>
+  (SmallCover.Draft.Lattice.arrange Finset.univ.toList (Sum.inl 0) (SmallCover.Draft.MeshInput.rows M)
+        (SmallCover.Draft.MeshInput.rhs M) (27 * B + 5)).work +
+    SmallCover.Draft.Ray.bitCharge (SmallCover.Draft.MeshInput.space n B)
+      (SmallCover.Draft.MeshInput.listCost n (SmallCover.Draft.MeshInput.samples M).card)
+def SmallCover.Draft.MeshInput.overall : SmallCover.Draft.Lattice.Counter → ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun F n t B W =>
+  let V := SmallCover.Draft.MeshInput.bits B W;
+  let L := SmallCover.Draft.MeshInput.precision n B;
+  SmallCover.Draft.MeshInput.prepareTime n B +
+    (SmallCover.Draft.MeshInput.reading n + 1) *
+      (SmallCover.Draft.History.workBound F n (t + 1) V L + SmallCover.Draft.History.drawTime F n t V L)
+structure SmallCover.Draft.Logic.Presented {n : ℕ} (E : Fin n → SmallCover.Draft.Ray.Edge)
+  (P : Set SmallCover.Draft.Plane) : Prop
+number of parameters: 3
+fields:
+  SmallCover.Draft.Logic.Presented.compact : IsCompact P
+  SmallCover.Draft.Logic.Presented.parity : SmallCover.Draft.Ray.PolygonParity E P
+  SmallCover.Draft.Logic.Presented.proper : ∀ (i : Fin n), E i 0 ≠ E i 1
+constructor:
+  SmallCover.Draft.Logic.Presented.mk {n : ℕ} {E : Fin n → SmallCover.Draft.Ray.Edge} {P : Set SmallCover.Draft.Plane}
+    (compact : IsCompact P) (parity : SmallCover.Draft.Ray.PolygonParity E P) (proper : ∀ (i : Fin n), E i 0 ≠ E i 1) :
+    SmallCover.Draft.Logic.Presented E P
+def SmallCover.Draft.OverlayProof.verified : (Polygon : Set SmallCover.Draft.Exchange.XY → Prop) →
+  SmallCover.Draft.Logic.LineOverlay Polygon :=
+fun Polygon =>
+  { C := 2 ^ SmallCover.Draft.OverlayProof.exponent, degree := SmallCover.Draft.OverlayProof.exponent,
+    build := fun {n} => SmallCover.Draft.OverlayProof.build,
+    correct := fun {n} {E} {P} h inp x L => SmallCover.Draft.OverlayProof.diagram L h inp ⋯, time := ⋯ }
+Theorem 31. Benchmarks, jobs, output records and growth rates.
+def SmallCover.Draft.Grid.Good : {d : ℕ} →
+  Set (SmallCover.Draft.Grid.Pt d) → ℝ → Set (SmallCover.Draft.Grid.Pt d) → Prop :=
+fun {d} P l A => ∃ a U, IsOpen U ∧ IsConnected U ∧ U ⊆ interior P ∧ U ⊆ SmallCover.Draft.Grid.box a l ∧ A = closure U
+def SmallCover.Draft.Scheme.boxes : {k : ℕ} →
+  Set (SmallCover.Draft.Grid.Pt 2) → (Fin k → SmallCover.Draft.Grid.Pt 2) → Prop :=
+fun {k} X u => ∀ x ∈ X, ∃ i, x ∈ SmallCover.Draft.Grid.box (u i) 1
+def SmallCover.Draft.Scheme.joined : {k : ℕ} →
+  Set (SmallCover.Draft.Grid.Pt 2) → (Fin k → SmallCover.Draft.Grid.Pt 2) → Prop :=
+fun {k} X u =>
+  ∃ A, (∀ (i : Fin k), SmallCover.Draft.Grid.Good X 1 (A i) ∧ A i ⊆ SmallCover.Draft.Grid.box (u i) 1) ∧ X ⊆ ⋃ i, A i
+def SmallCover.Draft.Scheme.disco : Set (SmallCover.Draft.Grid.Pt 2) → ℝ → Set (SmallCover.Draft.Grid.Pt 2) → Prop :=
+fun X l A =>
+  (∃ u, A ⊆ SmallCover.Draft.Grid.box u l) ∧
+    ∃ I, I.Nonempty ∧ (∀ B ∈ I, SmallCover.Draft.Grid.Good X l B) ∧ A = SmallCover.Draft.Grid.covered I
+def SmallCover.Draft.Scheme.sound : {W : Type} →
+  Set (SmallCover.Draft.Grid.Pt 2) →
+    (Set (SmallCover.Draft.Grid.Pt 2) → Prop) →
+      Finset (SmallCover.Draft.Scheme.At W) →
+        (SmallCover.Draft.Scheme.At W → Set (SmallCover.Draft.Grid.Pt 2)) → Prop :=
+fun {W} X qual out get => (∀ j ∈ out, qual (get j)) ∧ ⋃ j ∈ out, get j = X
+def SmallCover.Draft.Scheme.generated : {n M q : ℕ} →
+  {E : Fin n → SmallCover.Draft.Ray.Edge} →
+    {P : Set SmallCover.Draft.Plane} →
+      {Polygon : Set SmallCover.Draft.Exchange.XY → Prop} →
+        SmallCover.Draft.Lattice.Counter →
+          SmallCover.Draft.Logic.LineOverlay Polygon →
+            SmallCover.Draft.Logic.ModelChecking →
+              ℕ →
+                SmallCover.Draft.Planar.Shift M →
+                  ℝ →
+                    ℝ →
+                      SmallCover.Draft.Ray.Boundary E P →
+                        SmallCover.Draft.Logic.Presented E P →
+                          0 < q →
+                            (∀ (a : SmallCover.Draft.Ray.Origin), Polygon (SmallCover.Draft.Logic.tileXY a q P)) →
+                              SmallCover.Draft.Scheme.Book n M q → Prop :=
+fun {n M q} {E} {P} {Polygon} F O mc B s γ c h inp z hp R =>
+  let T := SmallCover.Draft.Scheme.model E B q s;
+  let H := SmallCover.Draft.Reuse.frame B M;
+  let u :=
+    SmallCover.Draft.Logic.overlayBound O n (SmallCover.Draft.Ray.localBits (SmallCover.Draft.Reuse.placeWidth B M) q)
+      (M * q) q;
+  let o := SmallCover.Draft.Reuse.originFor F E (SmallCover.Draft.Scheme.offset s) B M q;
+  ∀ k ∈ T.live F H (SmallCover.Draft.Scheme.startKey n M q),
+    let D := O.correct ⋯ ⋯ ⋯ (SmallCover.Draft.Grid.DistrictData.cuts (M * q) q);
+    ∃ S,
+      SmallCover.Draft.Reuse.resultAt mc ⌈c / γ ^ 2⌉₊ u M q (SmallCover.Draft.Logic.tileXY (o k) q P) S γ ∧
+        R k = Finset.image (SmallCover.Draft.Reuse.tokenAt E (SmallCover.Draft.Scheme.offset s) H D D.sample) S
+def SmallCover.Draft.Scheme.report : {W : Type} →
+  {n M : ℕ} →
+    SmallCover.Draft.Lattice.Counter →
+      (Fin n → SmallCover.Draft.Ray.Edge) →
+        ℕ →
+          (q : ℕ) →
+            ℕ →
+              SmallCover.Draft.Planar.Shift M →
+                SmallCover.Draft.Scheme.Records n M q W →
+                  (Set SmallCover.Draft.Exchange.XY → Prop) →
+                    Set SmallCover.Draft.Exchange.XY →
+                      (SmallCover.Draft.Scheme.At W → Set SmallCover.Draft.Exchange.XY) →
+                        ((k : ℕ) → (Fin k → SmallCover.Draft.Exchange.XY) → Prop) → ℝ → Prop :=
+fun {W} {n M} F E B q K s R legal X get bench η =>
+  let T := SmallCover.Draft.Scheme.model E B q s;
+  let keys := T.live F (SmallCover.Draft.Reuse.frame B M) (SmallCover.Draft.Scheme.startKey n M q);
+  let j := SmallCover.Draft.Reuse.linesSize n M q;
+  let L := SmallCover.Draft.Scheme.expand F E B q s R;
+  let count := SmallCover.Draft.Scheme.fee F E B q s R;
+  keys.card ≤ SmallCover.Draft.Reuse.Template.keyCap j ∧
+    (∀ k ∈ keys, (R k).card ≤ K) ∧
+      count < 2 ^ SmallCover.Draft.Scheme.blockSize j (B + M + 2) K ∧
+        L.Nodup ∧
+          L.length = count ∧
+            SmallCover.Draft.Scheme.sound X legal L.toFinset get ∧
+              SmallCover.Draft.Scheme.release F E B q s R ≤
+                  count * SmallCover.Draft.Scheme.perJob F j (B + M + 2) (SmallCover.Draft.Reuse.eventWidth B M q) ∧
+                ∀ (k : ℕ) (u : Fin k → SmallCover.Draft.Exchange.XY), bench k u → ↑count ≤ (1 + η) * ↑k
+def SmallCover.Draft.Scheme.Major : {I : Type} → (I → ℕ) → (I → ℕ) → Prop :=
+fun {I} x f => ∃ d, ∀ (i : I), f i ≤ (x i + 2) ^ d
+def SmallCover.Draft.Scheme.dsTime : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun d n B M q => 2 ^ (d * (M * q ^ 2)) * (3 * (n + B + 1)) ^ d
+def SmallCover.Draft.Scheme.scTime : SmallCover.Draft.Logic.ModelChecking → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun mc d n B M q b => SmallCover.Draft.Scheme.paramCost mc M q b ^ d * (n + B + 1) ^ d
+def SmallCover.Draft.Scheme.paramCost : SmallCover.Draft.Logic.ModelChecking → ℕ → ℕ → ℕ → ℕ :=
+fun mc M q b => M + q + b + mc.factor ((q + 1) ^ 2) b + 2
+Reduced 3D interfaces. Connectivity and cap records are now derived.
+structure SmallCover.Draft.Stars.Complex3.Conforming {I : Type} (T : SmallCover.Draft.Stars.Complex3 I)
+  (F : I → Set SmallCover.Draft.Stars.Space) : Prop
+number of parameters: 3
+fields:
+  SmallCover.Draft.Stars.Complex3.Conforming.large : ∀ (i : I), F i ⊆ T.window
+  SmallCover.Draft.Stars.Complex3.Conforming.opened : IsOpen T.window
+  SmallCover.Draft.Stars.Complex3.Conforming.cells : ∀ (i : Fin T.tets), IsOpen (T.region i)
+  SmallCover.Draft.Stars.Complex3.Conforming.dense : T.window ⊆ closure (⋃ j, T.region j)
+  SmallCover.Draft.Stars.Complex3.Conforming.uniform : ∀ (i : I) (j : Fin T.tets),
+      ∀ x ∈ T.region j, T.label i j = true ↔ x ∈ F i
+  SmallCover.Draft.Stars.Complex3.Conforming.proper : ∀ (f : Fin T.walls),
+      ∃ j, SmallCover.Draft.Events.faceNormal (SmallCover.Draft.Grid.tripleFrame (T.tri f)) j ≠ 0
+  SmallCover.Draft.Stars.Complex3.Conforming.compatible : ∀ (f g : Fin T.walls),
+      f ≠ g →
+        SmallCover.Draft.Stars.Complex3.commonFaces (T.tri f) (T.tri g) ∧
+          SmallCover.Draft.Stars.faceSet (T.tri f) ≠ SmallCover.Draft.Stars.faceSet (T.tri g)
+  SmallCover.Draft.Stars.Complex3.Conforming.faces : ∀ (f : Fin T.walls),
+      SmallCover.Draft.Stars.faceSet (T.tri f) ⊆ closure (T.region (T.left f)) ∩ closure (T.region (T.right f))
+  SmallCover.Draft.Stars.Complex3.Conforming.incidence : ∃ m e,
+      ∀ y ∈ T.window,
+        SmallCover.Draft.Stars.Complex3.free e y →
+          ∀ (i j : Fin T.tets), i ≠ j → y ∈ closure (T.region i) → y ∈ closure (T.region j) → T.stepAt y i j
+constructor:
+  SmallCover.Draft.Stars.Complex3.Conforming.mk {I : Type} {T : SmallCover.Draft.Stars.Complex3 I}
+    {F : I → Set SmallCover.Draft.Stars.Space} (large : ∀ (i : I), F i ⊆ T.window) (opened : IsOpen T.window)
+    (cells : ∀ (i : Fin T.tets), IsOpen (T.region i)) (dense : T.window ⊆ closure (⋃ j, T.region j))
+    (uniform : ∀ (i : I) (j : Fin T.tets), ∀ x ∈ T.region j, T.label i j = true ↔ x ∈ F i)
+    (proper :
+      ∀ (f : Fin T.walls), ∃ j, SmallCover.Draft.Events.faceNormal (SmallCover.Draft.Grid.tripleFrame (T.tri f)) j ≠ 0)
+    (compatible :
+      ∀ (f g : Fin T.walls),
+        f ≠ g →
+          SmallCover.Draft.Stars.Complex3.commonFaces (T.tri f) (T.tri g) ∧
+            SmallCover.Draft.Stars.faceSet (T.tri f) ≠ SmallCover.Draft.Stars.faceSet (T.tri g))
+    (faces :
+      ∀ (f : Fin T.walls),
+        SmallCover.Draft.Stars.faceSet (T.tri f) ⊆ closure (T.region (T.left f)) ∩ closure (T.region (T.right f)))
+    (incidence :
+      ∃ m e,
+        ∀ y ∈ T.window,
+          SmallCover.Draft.Stars.Complex3.free e y →
+            ∀ (i j : Fin T.tets), i ≠ j → y ∈ closure (T.region i) → y ∈ closure (T.region j) → T.stepAt y i j) :
+    T.Conforming F
+structure SmallCover.Draft.Stars.Refinement : Type 1
+number of parameters: 0
+fields:
+  SmallCover.Draft.Stars.Refinement.C : ℕ
+  SmallCover.Draft.Stars.Refinement.degree : ℕ
+  SmallCover.Draft.Stars.Refinement.build : {ι : Type} →
+      List ι → SmallCover.Draft.Stars.Hulls ι → SmallCover.Draft.Ray.Run (SmallCover.Draft.Stars.Complex3 ι)
+  SmallCover.Draft.Stars.Refinement.correct : ∀ {ι : Type} (ids : List ι) (F : SmallCover.Draft.Stars.Hulls ι),
+      (∀ (i : ι), i ∈ ids) → 0 < F.den → (self.build ids F).val.Conforming F.piece
+  SmallCover.Draft.Stars.Refinement.bound : ∀ {ι : Type} (ids : List ι) (F : SmallCover.Draft.Stars.Hulls ι) (w : ℕ),
+      (∀ (i : ι), i ∈ ids) →
+        F.sized w →
+          let P := SmallCover.Draft.Stars.overlayBudget self.C self.degree ids.length w;
+          let r := self.build ids F;
+          r.work ≤ P ∧ r.val.walls ≤ P ∧ r.val.tets ≤ P ∧ SmallCover.Draft.Events.inputHeight r.val.tri r.work
+constructor:
+  SmallCover.Draft.Stars.Refinement.mk (C degree : ℕ)
+    (build :
+      {ι : Type} →
+        List ι → SmallCover.Draft.Stars.Hulls ι → SmallCover.Draft.Ray.Run (SmallCover.Draft.Stars.Complex3 ι))
+    (correct :
+      ∀ {ι : Type} (ids : List ι) (F : SmallCover.Draft.Stars.Hulls ι),
+        (∀ (i : ι), i ∈ ids) → 0 < F.den → (build ids F).val.Conforming F.piece)
+    (bound :
+      ∀ {ι : Type} (ids : List ι) (F : SmallCover.Draft.Stars.Hulls ι) (w : ℕ),
+        (∀ (i : ι), i ∈ ids) →
+          F.sized w →
+            let P := SmallCover.Draft.Stars.overlayBudget C degree ids.length w;
+            let r := build ids F;
+            r.work ≤ P ∧ r.val.walls ≤ P ∧ r.val.tets ≤ P ∧ SmallCover.Draft.Events.inputHeight r.val.tri r.work) :
+    SmallCover.Draft.Stars.Refinement
+structure SmallCover.Draft.Clip.Position.PairOutput (D : SmallCover.Draft.Clip.Surface)
+  (p : SmallCover.Draft.Clip.Blade) : Type
+number of parameters: 2
+fields:
+  SmallCover.Draft.Clip.Position.PairOutput.get : Bool → SmallCover.Draft.Clip.Surface
+  SmallCover.Draft.Clip.Position.PairOutput.time : ℕ
+  SmallCover.Draft.Clip.Position.PairOutput.space : ℕ
+  SmallCover.Draft.Clip.Position.PairOutput.result : SmallCover.Draft.Clip.Position.canSlice D p →
+      ∀ (u : Bool), SmallCover.Draft.Clip.Position.Embedded (self.get u)
+  SmallCover.Draft.Clip.Position.PairOutput.shape : SmallCover.Draft.Clip.Position.canSlice D p →
+      ∀ (u : Bool), (self.get u).material = D.material ∩ SmallCover.Draft.Clip.half p u
+  SmallCover.Draft.Clip.Position.PairOutput.agree : SmallCover.Draft.Clip.Position.canSlice D p →
+      ∀ f ∈ SmallCover.Draft.Clip.Position.faceList (self.get false),
+        SmallCover.Draft.Clip.Position.panel f ⊆ SmallCover.Draft.Clip.plane p →
+          (SmallCover.Draft.Clip.Position.panel f ∩ D.material).Nonempty →
+            SmallCover.Draft.Clip.Position.reverse f ∈ SmallCover.Draft.Clip.Position.faceList (self.get true)
+constructor:
+  SmallCover.Draft.Clip.Position.PairOutput.mk {D : SmallCover.Draft.Clip.Surface} {p : SmallCover.Draft.Clip.Blade}
+    (get : Bool → SmallCover.Draft.Clip.Surface) (time space : ℕ)
+    (result :
+      SmallCover.Draft.Clip.Position.canSlice D p → ∀ (u : Bool), SmallCover.Draft.Clip.Position.Embedded (get u))
+    (shape :
+      SmallCover.Draft.Clip.Position.canSlice D p →
+        ∀ (u : Bool), (get u).material = D.material ∩ SmallCover.Draft.Clip.half p u)
+    (agree :
+      SmallCover.Draft.Clip.Position.canSlice D p →
+        ∀ f ∈ SmallCover.Draft.Clip.Position.faceList (get false),
+          SmallCover.Draft.Clip.Position.panel f ⊆ SmallCover.Draft.Clip.plane p →
+            (SmallCover.Draft.Clip.Position.panel f ∩ D.material).Nonempty →
+              SmallCover.Draft.Clip.Position.reverse f ∈ SmallCover.Draft.Clip.Position.faceList (get true)) :
+    SmallCover.Draft.Clip.Position.PairOutput D p
+structure SmallCover.Draft.Clip.Position.Splitter : Type
+number of parameters: 0
+fields:
+  SmallCover.Draft.Clip.Position.Splitter.c : ℕ
+  SmallCover.Draft.Clip.Position.Splitter.run : (D : SmallCover.Draft.Clip.Surface) →
+      (p : SmallCover.Draft.Clip.Blade) → SmallCover.Draft.Clip.Position.PairOutput D p
+  SmallCover.Draft.Clip.Position.Splitter.cost : ∀ (D : SmallCover.Draft.Clip.Surface)
+      (p : SmallCover.Draft.Clip.Blade),
+      SmallCover.Draft.Clip.Position.canSlice D p →
+        let r := self.run D p;
+        (∀ (u : Bool), (r.get u).n ≤ 2 ^ self.c * D.n) ∧
+          r.time ≤ 2 ^ self.c * SmallCover.Draft.Grid.sortCost D.n ∧ r.space ≤ 2 ^ self.c * D.n
+constructor:
+  SmallCover.Draft.Clip.Position.Splitter.mk (c : ℕ)
+    (run :
+      (D : SmallCover.Draft.Clip.Surface) →
+        (p : SmallCover.Draft.Clip.Blade) → SmallCover.Draft.Clip.Position.PairOutput D p)
+    (cost :
+      ∀ (D : SmallCover.Draft.Clip.Surface) (p : SmallCover.Draft.Clip.Blade),
+        SmallCover.Draft.Clip.Position.canSlice D p →
+          let r := run D p;
+          (∀ (u : Bool), (r.get u).n ≤ 2 ^ c * D.n) ∧
+            r.time ≤ 2 ^ c * SmallCover.Draft.Grid.sortCost D.n ∧ r.space ≤ 2 ^ c * D.n) :
+    SmallCover.Draft.Clip.Position.Splitter
+def SmallCover.Draft.Clip.Position.PairOutput.common : {D : SmallCover.Draft.Clip.Surface} →
+  {p : SmallCover.Draft.Clip.Blade} →
+    SmallCover.Draft.Clip.Position.PairOutput D p → List SmallCover.Draft.Clip.Facet :=
+fun {D} {p} R =>
+  List.filter
+    (fun f => decide (SmallCover.Draft.Clip.Position.reverse f ∈ SmallCover.Draft.Clip.Position.faceList (R.get true)))
+    (SmallCover.Draft.Clip.Position.faceList (R.get false))
+def SmallCover.Draft.Clip.Position.PairOutput.marked : {D : SmallCover.Draft.Clip.Surface} →
+  {p : SmallCover.Draft.Clip.Blade} →
+    SmallCover.Draft.Clip.Position.PairOutput D p → SmallCover.Draft.Clip.Position.Marked D p :=
+fun {D} {p} R =>
+  { get := R.get, n := R.common.length, tri := R.tri, shell := R.tag,
+    time := R.time + 128 * SmallCover.Draft.Grid.sortCost R.amount, space := R.space + 128 * R.amount, result := ⋯,
+    shape := ⋯, record := ⋯, coplanar := ⋯, direction := ⋯, provenance := ⋯ }
+One-sided interface derived below from closed-solid clipping.
+structure SmallCover.Draft.Clip.Position.HalfClip : Type
+number of parameters: 0
+fields:
+  SmallCover.Draft.Clip.Position.HalfClip.c : ℕ
+  SmallCover.Draft.Clip.Position.HalfClip.get : SmallCover.Draft.Clip.Surface →
+      SmallCover.Draft.Clip.Blade → Bool → SmallCover.Draft.Clip.Surface
+  SmallCover.Draft.Clip.Position.HalfClip.time : SmallCover.Draft.Clip.Surface → SmallCover.Draft.Clip.Blade → Bool → ℕ
+  SmallCover.Draft.Clip.Position.HalfClip.spaceUsed : SmallCover.Draft.Clip.Surface →
+      SmallCover.Draft.Clip.Blade → Bool → ℕ
+  SmallCover.Draft.Clip.Position.HalfClip.embedded : ∀ (D : SmallCover.Draft.Clip.Surface)
+      (p : SmallCover.Draft.Clip.Blade),
+      SmallCover.Draft.Clip.Position.canSlice D p →
+        ∀ (u : Bool), SmallCover.Draft.Clip.Position.Embedded (self.get D p u)
+  SmallCover.Draft.Clip.Position.HalfClip.shape : ∀ (D : SmallCover.Draft.Clip.Surface)
+      (p : SmallCover.Draft.Clip.Blade),
+      SmallCover.Draft.Clip.Position.canSlice D p →
+        ∀ (u : Bool), (self.get D p u).material = D.material ∩ SmallCover.Draft.Clip.half p u
+  SmallCover.Draft.Clip.Position.HalfClip.cost : ∀ (D : SmallCover.Draft.Clip.Surface)
+      (p : SmallCover.Draft.Clip.Blade),
+      SmallCover.Draft.Clip.Position.canSlice D p →
+        ∀ (u : Bool),
+          (self.get D p u).n ≤ 2 ^ self.c * D.n ∧
+            self.time D p u ≤ 2 ^ self.c * SmallCover.Draft.Grid.sortCost D.n ∧ self.spaceUsed D p u ≤ 2 ^ self.c * D.n
+constructor:
+  SmallCover.Draft.Clip.Position.HalfClip.mk (c : ℕ)
+    (get : SmallCover.Draft.Clip.Surface → SmallCover.Draft.Clip.Blade → Bool → SmallCover.Draft.Clip.Surface)
+    (time spaceUsed : SmallCover.Draft.Clip.Surface → SmallCover.Draft.Clip.Blade → Bool → ℕ)
+    (embedded :
+      ∀ (D : SmallCover.Draft.Clip.Surface) (p : SmallCover.Draft.Clip.Blade),
+        SmallCover.Draft.Clip.Position.canSlice D p → ∀ (u : Bool), SmallCover.Draft.Clip.Position.Embedded (get D p u))
+    (shape :
+      ∀ (D : SmallCover.Draft.Clip.Surface) (p : SmallCover.Draft.Clip.Blade),
+        SmallCover.Draft.Clip.Position.canSlice D p →
+          ∀ (u : Bool), (get D p u).material = D.material ∩ SmallCover.Draft.Clip.half p u)
+    (cost :
+      ∀ (D : SmallCover.Draft.Clip.Surface) (p : SmallCover.Draft.Clip.Blade),
+        SmallCover.Draft.Clip.Position.canSlice D p →
+          ∀ (u : Bool),
+            (get D p u).n ≤ 2 ^ c * D.n ∧
+              time D p u ≤ 2 ^ c * SmallCover.Draft.Grid.sortCost D.n ∧ spaceUsed D p u ≤ 2 ^ c * D.n) :
+    SmallCover.Draft.Clip.Position.HalfClip
+def SmallCover.Draft.Clip.Position.acrossPlane : SmallCover.Draft.Clip.Surface → SmallCover.Draft.Clip.Blade → Prop :=
+fun D p =>
+  ∀ x ∈ SmallCover.Draft.Clip.plane p,
+    ∃ L,
+      SmallCover.Draft.Clip.Position.germ D.material x L ∧
+        SmallCover.Draft.Clip.Position.unitNormal p.1 ∉ Submodule.span ℝ L
+def SmallCover.Draft.Clip.Position.cluster : Finset SmallCover.Draft.Clip.Facet →
+  SmallCover.Draft.Clip.Facet → Finset SmallCover.Draft.Clip.Facet :=
+fun A f => Finset.filter (Relation.ReflTransGen (SmallCover.Draft.Clip.Position.hop A) f) A
+def SmallCover.Draft.Clip.Position.tagMin : Finset SmallCover.Draft.Clip.Facet →
+  SmallCover.Draft.Clip.Facet → SmallCover.Draft.Clip.Key :=
+fun A f => (SmallCover.Draft.Clip.Position.posts A f).inf' ⋯ SmallCover.Draft.Clip.coordKey
+def SmallCover.Draft.Clip.Position.Halves.matchSet : {D : SmallCover.Draft.Clip.Surface} →
+  {p : SmallCover.Draft.Clip.Blade} → SmallCover.Draft.Clip.Position.Halves D p → Finset SmallCover.Draft.Clip.Facet :=
+fun {D} {p} R =>
+  {f ∈ SmallCover.Draft.Clip.Position.flats (R.get false) p |
+    ∃ g ∈ SmallCover.Draft.Clip.Position.flats (R.get true) p,
+      SmallCover.Draft.Clip.Position.tagMin (SmallCover.Draft.Clip.Position.flats (R.get false) p) f =
+        SmallCover.Draft.Clip.Position.tagMin (SmallCover.Draft.Clip.Position.flats (R.get true) p) g}
+def SmallCover.Draft.Clip.Position.Halves.cut : {D : SmallCover.Draft.Clip.Surface} →
+  {p : SmallCover.Draft.Clip.Blade} →
+    SmallCover.Draft.Clip.Position.Halves D p →
+      SmallCover.Draft.Clip.Cut D p (SmallCover.Draft.Clip.Position.canSlice D p) :=
+fun {D} {p} R =>
+  { get := R.get, n := R.matchSet.card, cap := R.patch, face := R.shell, shape := ⋯, cover := ⋯, connected := ⋯,
+    onShell := ⋯, time := R.time + 1024 * SmallCover.Draft.Grid.sortCost R.slots, space := R.space + 1024 * R.slots }
+Lemma 34 also follows from hypotheses on finite sets of clean representatives.
+def SmallCover.Draft.Scheme.MarkedRepresentation : (Set SmallCover.Draft.Exchange.XY → Prop) →
+  SmallCover.Draft.Exchange.RegionClass → Prop :=
+fun Polygon K =>
+  ∀ (P : Set SmallCover.Draft.Exchange.XY),
+    Polygon P →
+      ∀ (s : ℝ),
+        0 < s →
+          ∀ {I : Type} [inst : Fintype I] (A : I → Set SmallCover.Draft.Exchange.XY),
+            Function.Injective A →
+              (∀ (i : I), SmallCover.Draft.Exchange.completeAt P s (A i)) →
+                P ⊆ ⋃ i, A i →
+                  ∀ Y ⊆ SmallCover.Draft.Scheme.clean P A,
+                    Y.Finite →
+                      Set.InjOn (SmallCover.Draft.Exchange.atPoint A) Y → ∃ R, K I R ∧ ∀ (i : I), A i ∩ Y = R i ∩ Y
+def SmallCover.Draft.Scheme.FiniteSupport : SmallCover.Draft.Exchange.RegionClass → Prop :=
+fun K =>
+  ∀ {I : Type} [inst : Fintype I] [inst_1 : DecidableEq I] (R : I → Set SmallCover.Draft.Exchange.XY),
+    K I R →
+      ∀ (T : Finset I) (Y : Set SmallCover.Draft.Exchange.XY),
+        Y.Finite →
+          ∃ G,
+            Nonempty (SmallCover.Draft.Density.Drawing G) ∧
+              ∀ x ∈ Y,
+                ∀ u ∈ SmallCover.Draft.Exchange.atPoint R x ∩ T,
+                  ∀ v ∈ SmallCover.Draft.Exchange.atPoint R x ∩ T,
+                    Relation.ReflTransGen (fun u y => G u y ∧ y ∈ SmallCover.Draft.Exchange.atPoint R x ∩ T) u v
+Lemma 5. Fixed-dimensional lattice points.
+def SmallCover.Draft.Lattice.polytope : SmallCover.Draft.Lattice.Rows → Set (Fin 4 → ℝ) :=
+fun R => {x | ∀ a ∈ R, ∑ i, ↑(a.normal i) * x i ≤ ↑a.bound}
+def SmallCover.Draft.Lattice.bounded : SmallCover.Draft.Lattice.Rows → Prop :=
+fun R => ∃ k, ∀ x ∈ SmallCover.Draft.Lattice.polytope R, ∀ (i : Fin 4), |x i| ≤ k
+def SmallCover.Draft.Lattice.lattice : SmallCover.Draft.Lattice.Rows → Set (Fin 4 → ℤ) :=
+fun R => {x | (fun i => ↑(x i)) ∈ SmallCover.Draft.Lattice.polytope R}
+structure SmallCover.Draft.Lattice.Barvinok : Type
+number of parameters: 0
+fields:
+  SmallCover.Draft.Lattice.Barvinok.run : SmallCover.Draft.Lattice.Rows → SmallCover.Draft.Ray.Run ℕ
+  SmallCover.Draft.Lattice.Barvinok.constant : ℕ
+  SmallCover.Draft.Lattice.Barvinok.degree : ℕ
+  SmallCover.Draft.Lattice.Barvinok.correct : ∀ (R : SmallCover.Draft.Lattice.Rows),
+      SmallCover.Draft.Lattice.bounded R → (self.run R).val = (SmallCover.Draft.Lattice.lattice R).ncard
+  SmallCover.Draft.Lattice.Barvinok.time : ∀ (R : SmallCover.Draft.Lattice.Rows),
+      SmallCover.Draft.Lattice.bounded R →
+        ∀ (B : ℕ),
+          (∀ a ∈ R, a.Bits B) → (self.run R).work ≤ self.constant * ((List.length R + 2) * (B + 2)) ^ self.degree
+constructor:
+  SmallCover.Draft.Lattice.Barvinok.mk (run : SmallCover.Draft.Lattice.Rows → SmallCover.Draft.Ray.Run ℕ)
+    (constant degree : ℕ)
+    (correct :
+      ∀ (R : SmallCover.Draft.Lattice.Rows),
+        SmallCover.Draft.Lattice.bounded R → (run R).val = (SmallCover.Draft.Lattice.lattice R).ncard)
+    (time :
+      ∀ (R : SmallCover.Draft.Lattice.Rows),
+        SmallCover.Draft.Lattice.bounded R →
+          ∀ (B : ℕ), (∀ a ∈ R, a.Bits B) → (run R).work ≤ constant * ((List.length R + 2) * (B + 2)) ^ degree) :
+    SmallCover.Draft.Lattice.Barvinok
+def SmallCover.Draft.Lattice.system : ℕ → SmallCover.Draft.Lattice.Rows → List SmallCover.IntegerRow4 :=
+fun H R => SmallCover.translationBoundRows H ++ R
+def SmallCover.Draft.Lattice.Barvinok.counter : SmallCover.Draft.Lattice.Barvinok → SmallCover.Draft.Lattice.Counter :=
+fun B =>
+  { count := fun H R => (B.run (SmallCover.Draft.Lattice.system H R)).val, exactCount := ⋯,
+    time := fun H R => (B.run (SmallCover.Draft.Lattice.system H R)).work + 256 * (Nat.log 2 H + 1),
+    C := B.constant + 256, degree := B.degree + 1, bounded := ⋯ }
+Lemma 9. Direct rational construction.
+def SmallCover.Draft.Stars.Fans.marked : {J : Type} →
+  SmallCover.Draft.Stars.Fans.Atlas J → Set SmallCover.Draft.Stars.Space → Prop :=
+fun {J} D P =>
+  ∀ (x y : SmallCover.Draft.Stars.Space),
+    SmallCover.Draft.Stars.Fans.key D x = SmallCover.Draft.Stars.Fans.key D y → (x ∈ P ↔ y ∈ P)
+def SmallCover.Draft.Stars.Fans.output : {J : Type} →
+  (J → SmallCover.Draft.Stars.Fans.Row) →
+    List J → J → ((J → SmallCover.AffineSign) → Bool) → List SmallCover.Draft.Grid.Triple :=
+fun {J} R rows j ok =>
+  {p ∈ SmallCover.Draft.Stars.Fans.allTriples (SmallCover.Draft.Stars.Fans.pts R rows j) |
+      (SmallCover.Draft.Stars.Fans.onSkin R rows j ok (p 0) && SmallCover.Draft.Stars.Fans.lower R rows (p 0) (p 1) &&
+          SmallCover.Draft.Stars.Fans.lower R rows (p 1) (p 2)) =
+        true}.toList
+def SmallCover.Draft.Stars.Fans.scan : {I : Type} →
+  List I → SmallCover.Draft.Stars.Hulls I → ℕ → SmallCover.Draft.Ray.Run (List SmallCover.Draft.Grid.Triple) :=
+fun {I} ids F w =>
+  let R := SmallCover.Draft.Stars.Fans.allRows (SmallCover.Draft.Stars.Fans.corner F);
+  let rows := SmallCover.Draft.Stars.Fans.rowList ids;
+  let u :=
+    SmallCover.Draft.Lattice.arrange rows none (SmallCover.Draft.Stars.Fans.A R) (SmallCover.Draft.Stars.Fans.rhs R)
+      (SmallCover.Draft.Stars.Fans.rowBits w);
+  { val := SmallCover.Draft.Stars.Fans.output R rows none (SmallCover.Draft.Stars.Fans.unionMask ids),
+    work :=
+      u.work +
+        SmallCover.Draft.Ray.bitCharge (SmallCover.Draft.Stars.Fans.regBits rows.length w)
+          (SmallCover.Draft.Stars.Fans.scanSlots rows.length u.val.card) }
+def SmallCover.Draft.Stars.Fans.triangulate : {E V : Type} →
+  [inst : DecidableEq E] →
+    [inst : DecidableEq V] →
+      {A : Finset SmallCover.Draft.Stars.Class} →
+        (E → SmallCover.Draft.Stars.Class → V) →
+          List (SmallCover.Draft.Stars.Wire E A) →
+            ℚ → ℕ → SmallCover.Draft.Ray.Run (List SmallCover.Draft.Grid.Triple) :=
+fun {E V} [DecidableEq E] [DecidableEq V] {A} H W e B =>
+  let result :=
+    SmallCover.Draft.Stars.Fans.scan W (SmallCover.Draft.Stars.buildHulls H W e)
+      (SmallCover.Draft.Stars.recordWidth B W.length);
+  { val := result.val, work := SmallCover.Draft.Stars.printerCost B W.length + result.work }
+def SmallCover.Draft.Stars.Fans.totalTime : ℕ → ℕ → ℕ :=
+fun B m =>
+  SmallCover.Draft.Stars.printerCost B m +
+    SmallCover.Draft.Stars.Fans.fanTime (m * 72 + 1) (SmallCover.Draft.Stars.recordWidth B m)
+def SmallCover.Draft.Stars.Fans.totalSize : ℕ → ℕ → ℕ :=
+fun B m =>
+  SmallCover.Draft.Stars.Fans.totalTime B m + SmallCover.Draft.Stars.Fans.sampleLimit (m * 72 + 1) ^ 3 +
+    SmallCover.Draft.Stars.Fans.sampleBits (SmallCover.Draft.Stars.recordWidth B m)
+Theorem 8. Value gap and output assumptions.
+def SmallCover.Draft.Stars.Transfer.LinearRegion : Set SmallCover.Draft.Stars.Space → Prop :=
+fun P => ∃ J, ∃ (_ : Finite J), ∃ D, SmallCover.Draft.Stars.Fans.marked D P
+def SmallCover.Draft.Stars.Transfer.PolyJob : Set SmallCover.Draft.Stars.Space →
+  ℝ → Set SmallCover.Draft.Stars.Space → Prop :=
+fun P s K =>
+  ∃ a U,
+    SmallCover.Draft.Stars.Transfer.LinearRegion U ∧
+      IsOpen U ∧ IsConnected U ∧ U ⊆ interior P ∧ U ⊆ SmallCover.Draft.Grid.box a s ∧ K = closure U
+def SmallCover.Draft.Stars.Transfer.PolyJobs : Set SmallCover.Draft.Stars.Space → ℝ → ℕ → Prop :=
+fun P s n =>
+  ∃ O, O.card ≤ n ∧ (∀ K ∈ O, SmallCover.Draft.Stars.Transfer.PolyJob P s K) ∧ P ⊆ SmallCover.Draft.Grid.covered O
+structure SmallCover.Draft.Stars.Transfer.Domain (L : List SmallCover.Draft.Grid.Triple)
+  (P : Set SmallCover.Draft.Stars.Space) : Prop
+number of parameters: 2
+fields:
+  SmallCover.Draft.Stars.Transfer.Domain.exact_mesh : SmallCover.Draft.Stars.Complex3.MeshOf L P
+  SmallCover.Draft.Stars.Transfer.Domain.triangulated : SmallCover.Draft.Events.Triangulated L.get
+      (⇑SmallCover.Draft.Stars.charts '' P)
+  SmallCover.Draft.Stars.Transfer.Domain.compact : IsCompact P
+  SmallCover.Draft.Stars.Transfer.Domain.surface : SmallCover.Draft.Stars.SpherePatches P
+  SmallCover.Draft.Stars.Transfer.Domain.connected : IsConnected (interior P)
+  SmallCover.Draft.Stars.Transfer.Domain.fits : ∃ o, P ⊆ SmallCover.Draft.Stars.Cube o 2
+  SmallCover.Draft.Stars.Transfer.Domain.linear : SmallCover.Draft.Stars.Transfer.LinearRegion P
+constructor:
+  SmallCover.Draft.Stars.Transfer.Domain.mk {L : List SmallCover.Draft.Grid.Triple}
+    {P : Set SmallCover.Draft.Stars.Space} (exact_mesh : SmallCover.Draft.Stars.Complex3.MeshOf L P)
+    (triangulated : SmallCover.Draft.Events.Triangulated L.get (⇑SmallCover.Draft.Stars.charts '' P))
+    (compact : IsCompact P) (surface : SmallCover.Draft.Stars.SpherePatches P) (connected : IsConnected (interior P))
+    (fits : ∃ o, P ⊆ SmallCover.Draft.Stars.Cube o 2) (linear : SmallCover.Draft.Stars.Transfer.LinearRegion P) :
+    SmallCover.Draft.Stars.Transfer.Domain L P
+def SmallCover.Draft.Stars.Transfer.target : ℝ → ℝ → Set SmallCover.Draft.Stars.Space → ℕ → Prop :=
+fun α ε P q =>
+  SmallCover.Draft.Stars.Transfer.PolyJobs P (1 + ε) q ∧
+    ∀ (n : ℕ), SmallCover.Draft.Stars.Transfer.PolyJobs P 1 n → ↑q ≤ α * ↑n
+def SmallCover.Draft.Stars.Transfer.source : {E V : Type} →
+  ℝ → (E → SmallCover.Draft.Stars.Class → V) → Finset SmallCover.Draft.Stars.Class → ℕ → Prop :=
+fun {E V} β H A v =>
+  SmallCover.Draft.Stars.budgetVC H A v ∧ ∀ (n : ℕ), SmallCover.Draft.Stars.budgetVC H A n → ↑v < β * ↑n
+def SmallCover.Draft.Stars.Transfer.threshold : ℕ → ℝ :=
+fun k => ↑k / 2 - 1 + 1 / (2 * ↑k)
+Lemma 17. Single-shell mathematics and closed triangle-list clipping.
+def SmallCover.Draft.Clip.Position.Raw.flat : Set SmallCover.Draft.Stars.Space → Prop :=
+fun M => ∀ x ∈ frontier M, ∃ U V, IsOpen U ∧ IsOpen V ∧ x ∈ U ∧ ∃ h, ∀ (y : ↑U), ↑y ∈ M ↔ ↑(h y) 0 < 0
+structure SmallCover.Draft.Clip.Position.Raw.Sheet (M : Set SmallCover.Draft.Stars.Space)
+  (L : List SmallCover.Draft.Clip.Facet) : Prop
+number of parameters: 2
+fields:
+  SmallCover.Draft.Clip.Position.Raw.Sheet.op : IsOpen M
+  SmallCover.Draft.Clip.Position.Raw.Sheet.compact : IsCompact (closure M)
+  SmallCover.Draft.Clip.Position.Raw.Sheet.solid : interior (closure M) = M
+  SmallCover.Draft.Clip.Position.Raw.Sheet.localChart : SmallCover.Draft.Clip.Position.Raw.flat M
+  SmallCover.Draft.Clip.Position.Raw.Sheet.cover : frontier M = ⋃ f ∈ L, SmallCover.Draft.Clip.Position.panel f
+  SmallCover.Draft.Clip.Position.Raw.Sheet.proper : ∀ f ∈ L, ∃ x, SmallCover.Draft.Stars.vol f.1 f.2.1 f.2.2 x ≠ 0
+  SmallCover.Draft.Clip.Position.Raw.Sheet.shared : List.Pairwise SmallCover.Draft.Clip.Position.Raw.meets L
+  SmallCover.Draft.Clip.Position.Raw.Sheet.outward : ∀ f ∈ L, SmallCover.Draft.Clip.Position.Raw.outside M f
+constructor:
+  SmallCover.Draft.Clip.Position.Raw.Sheet.mk {M : Set SmallCover.Draft.Stars.Space}
+    {L : List SmallCover.Draft.Clip.Facet} (op : IsOpen M) (compact : IsCompact (closure M))
+    (solid : interior (closure M) = M) (localChart : SmallCover.Draft.Clip.Position.Raw.flat M)
+    (cover : frontier M = ⋃ f ∈ L, SmallCover.Draft.Clip.Position.panel f)
+    (proper : ∀ f ∈ L, ∃ x, SmallCover.Draft.Stars.vol f.1 f.2.1 f.2.2 x ≠ 0)
+    (shared : List.Pairwise SmallCover.Draft.Clip.Position.Raw.meets L)
+    (outward : ∀ f ∈ L, SmallCover.Draft.Clip.Position.Raw.outside M f) : SmallCover.Draft.Clip.Position.Raw.Sheet M L
+structure SmallCover.Draft.Clip.Position.Raw.Sides (A U : Set SmallCover.Draft.Stars.Space) : Type
+number of parameters: 2
+fields:
+  SmallCover.Draft.Clip.Position.Raw.Sides.inn : Set SmallCover.Draft.Stars.Space
+  SmallCover.Draft.Clip.Position.Raw.Sides.out : Set SmallCover.Draft.Stars.Space
+  SmallCover.Draft.Clip.Position.Raw.Sides.band : Set SmallCover.Draft.Stars.Space
+  SmallCover.Draft.Clip.Position.Raw.Sides.inside : IsOpen self.inn
+  SmallCover.Draft.Clip.Position.Raw.Sides.outside : IsOpen self.out
+  SmallCover.Draft.Clip.Position.Raw.Sides.apart : Disjoint self.inn self.out
+  SmallCover.Draft.Clip.Position.Raw.Sides.wall : (self.inn ∪ self.out)ᶜ = A
+  SmallCover.Draft.Clip.Position.Raw.Sides.rim : frontier self.inn = A
+  SmallCover.Draft.Clip.Position.Raw.Sides.outer : frontier self.out = A
+  SmallCover.Draft.Clip.Position.Raw.Sides.bounded : IsCompact (closure self.inn)
+  SmallCover.Draft.Clip.Position.Raw.Sides.surrounds : A ⊆ self.band
+  SmallCover.Draft.Clip.Position.Raw.Sides.narrow : self.band ⊆ U
+  SmallCover.Draft.Clip.Position.Raw.Sides.wide : IsOpen self.band
+  SmallCover.Draft.Clip.Position.Raw.Sides.joined : IsConnected self.band
+  SmallCover.Draft.Clip.Position.Raw.Sides.twoIn : IsConnected (self.band ∩ self.inn)
+  SmallCover.Draft.Clip.Position.Raw.Sides.twoOut : IsConnected (self.band ∩ self.out)
+constructor:
+  SmallCover.Draft.Clip.Position.Raw.Sides.mk {A U : Set SmallCover.Draft.Stars.Space}
+    (inn out band : Set SmallCover.Draft.Stars.Space) (inside : IsOpen inn) (outside : IsOpen out)
+    (apart : Disjoint inn out) (wall : (inn ∪ out)ᶜ = A) (rim : frontier inn = A) (outer : frontier out = A)
+    (bounded : IsCompact (closure inn)) (surrounds : A ⊆ band) (narrow : band ⊆ U) (wide : IsOpen band)
+    (joined : IsConnected band) (twoIn : IsConnected (band ∩ inn)) (twoOut : IsConnected (band ∩ out)) :
+    SmallCover.Draft.Clip.Position.Raw.Sides A U
+def SmallCover.Draft.Clip.Position.Raw.Separation : Prop :=
+∀ (M A U : Set SmallCover.Draft.Stars.Space),
+  SmallCover.Draft.Clip.Position.Raw.flat M →
+    IsCompact A →
+      IsConnected A → IsOpen U → A ⊆ U → U ∩ frontier M = A → Nonempty (SmallCover.Draft.Clip.Position.Raw.Sides A U)
+def SmallCover.Draft.Clip.Position.Raw.Divergence : Prop :=
+∀ (X Y : Set SmallCover.Draft.Stars.Space) (F : List SmallCover.Draft.Clip.Facet) (positive : Prop),
+  IsOpen X →
+    IsOpen Y →
+      X.Nonempty →
+        IsCompact (closure X) →
+          Disjoint X Y →
+            (X ∪ Y)ᶜ = frontier X →
+              frontier Y = frontier X →
+                frontier X = ⋃ f ∈ F, SmallCover.Draft.Clip.Position.panel f →
+                  List.Pairwise SmallCover.Draft.Clip.Position.Raw.meets F →
+                    (∀ f ∈ F, ∃ x, SmallCover.Draft.Stars.vol f.1 f.2.1 f.2.2 x ≠ 0) →
+                      (∀ f ∈ F, SmallCover.Draft.Clip.Position.Raw.outside (if positive then X else Y) f) →
+                        ∃ v, 0 < v ∧ (List.map SmallCover.Draft.Clip.signed F).sum = if positive then v else -v
+def SmallCover.Draft.Clip.Position.Raw.productAt : Set SmallCover.Draft.Stars.Space →
+  SmallCover.Draft.Clip.Blade → SmallCover.Draft.Stars.Space → Prop :=
+fun M p x =>
+  ∃ r v,
+    0 < r ∧
+      v p.1 = 1 ∧
+        ∀ y ∈ Metric.ball x r,
+          ∀ (t : ℝ), y + t • v ∈ Metric.ball x r → (y ∈ M ↔ y + t • v ∈ M) ∧ (y ∈ closure M ↔ y + t • v ∈ closure M)
+structure SmallCover.Draft.Clip.Position.Raw.Answer : Type
+number of parameters: 0
+fields:
+  SmallCover.Draft.Clip.Position.Raw.Answer.triangles : List SmallCover.Draft.Clip.Facet
+  SmallCover.Draft.Clip.Position.Raw.Answer.time : ℕ
+  SmallCover.Draft.Clip.Position.Raw.Answer.memory : ℕ
+constructor:
+  SmallCover.Draft.Clip.Position.Raw.Answer.mk (triangles : List SmallCover.Draft.Clip.Facet) (time memory : ℕ) :
+    SmallCover.Draft.Clip.Position.Raw.Answer
+def SmallCover.Draft.Clip.Position.Raw.crossed : List SmallCover.Draft.Clip.Facet → SmallCover.Draft.Clip.Blade → ℕ :=
+fun L p =>
+  (List.filter (fun f => decide (SmallCover.Draft.Clip.Position.panel f ∩ SmallCover.Draft.Clip.plane p).Nonempty)
+      L).length
+structure SmallCover.Draft.Clip.Position.Raw.ClosedClip : Type
+number of parameters: 0
+fields:
+  SmallCover.Draft.Clip.Position.Raw.ClosedClip.c : ℕ
+  SmallCover.Draft.Clip.Position.Raw.ClosedClip.call : List SmallCover.Draft.Clip.Facet →
+      SmallCover.Draft.Clip.Blade → Bool → SmallCover.Draft.Clip.Position.Raw.Answer
+  SmallCover.Draft.Clip.Position.Raw.ClosedClip.valid : ∀ {P : Set SmallCover.Draft.Stars.Space}
+      {L : List SmallCover.Draft.Clip.Facet} (p : SmallCover.Draft.Clip.Blade) (u : Bool),
+      closure (interior P) = P →
+        SmallCover.Draft.Clip.Position.Raw.Sheet (interior P) L →
+          (∀ x ∈ SmallCover.Draft.Clip.plane p ∩ frontier P,
+              SmallCover.Draft.Clip.Position.Raw.productAt (interior P) p x) →
+            (interior P ∩ SmallCover.Draft.Clip.half p u).Nonempty →
+              (interior P ∩ SmallCover.Draft.Clip.half p !u).Nonempty →
+                let A := self.call L p u;
+                SmallCover.Draft.Clip.Position.Raw.Sheet (interior (P ∩ closure (SmallCover.Draft.Clip.half p u)))
+                    A.triangles ∧
+                  A.triangles.length ≤ 2 ^ self.c * L.length ∧
+                    A.time ≤
+                        2 ^ self.c *
+                          (L.length + SmallCover.Draft.Grid.sortCost (SmallCover.Draft.Clip.Position.Raw.crossed L p)) ∧
+                      A.memory ≤ 2 ^ self.c * L.length
+constructor:
+  SmallCover.Draft.Clip.Position.Raw.ClosedClip.mk (c : ℕ)
+    (call :
+      List SmallCover.Draft.Clip.Facet → SmallCover.Draft.Clip.Blade → Bool → SmallCover.Draft.Clip.Position.Raw.Answer)
+    (valid :
+      ∀ {P : Set SmallCover.Draft.Stars.Space} {L : List SmallCover.Draft.Clip.Facet} (p : SmallCover.Draft.Clip.Blade)
+        (u : Bool),
+        closure (interior P) = P →
+          SmallCover.Draft.Clip.Position.Raw.Sheet (interior P) L →
+            (∀ x ∈ SmallCover.Draft.Clip.plane p ∩ frontier P,
+                SmallCover.Draft.Clip.Position.Raw.productAt (interior P) p x) →
+              (interior P ∩ SmallCover.Draft.Clip.half p u).Nonempty →
+                (interior P ∩ SmallCover.Draft.Clip.half p !u).Nonempty →
+                  let A := call L p u;
+                  SmallCover.Draft.Clip.Position.Raw.Sheet (interior (P ∩ closure (SmallCover.Draft.Clip.half p u)))
+                      A.triangles ∧
+                    A.triangles.length ≤ 2 ^ c * L.length ∧
+                      A.time ≤
+                          2 ^ c *
+                            (L.length +
+                              SmallCover.Draft.Grid.sortCost (SmallCover.Draft.Clip.Position.Raw.crossed L p)) ∧
+                        A.memory ≤ 2 ^ c * L.length) :
+    SmallCover.Draft.Clip.Position.Raw.ClosedClip
+structure SmallCover.Draft.Clip.Position.Raw.Trimmed (M : Set SmallCover.Draft.Stars.Space)
+  (p : SmallCover.Draft.Clip.Blade) (u : Bool) (F : List SmallCover.Draft.Clip.Facet) : Prop
+number of parameters: 4
+fields:
+  SmallCover.Draft.Clip.Position.Raw.Trimmed.localChart : SmallCover.Draft.Clip.Position.Raw.flat
+      (M ∩ SmallCover.Draft.Clip.half p u)
+  SmallCover.Draft.Clip.Position.Raw.Trimmed.cover : frontier M ∩ closure (SmallCover.Draft.Clip.half p u) ∪
+        closure M ∩ SmallCover.Draft.Clip.plane p =
+      ⋃ f ∈ F, SmallCover.Draft.Clip.Position.panel f
+  SmallCover.Draft.Clip.Position.Raw.Trimmed.proper : ∀ f ∈ F, ∃ x, SmallCover.Draft.Stars.vol f.1 f.2.1 f.2.2 x ≠ 0
+  SmallCover.Draft.Clip.Position.Raw.Trimmed.shared : List.Pairwise SmallCover.Draft.Clip.Position.Raw.meets F
+  SmallCover.Draft.Clip.Position.Raw.Trimmed.normal : ∀ f ∈ F,
+      SmallCover.Draft.Clip.Position.heart f ⊆ SmallCover.Draft.Clip.half p u ∧
+          SmallCover.Draft.Clip.Position.Raw.outside M f ∨
+        SmallCover.Draft.Clip.Position.heart f ⊆ M ∧
+          ∀ (y : Fin 3 → ℝ), SmallCover.Draft.Stars.vol f.1 f.2.1 f.2.2 y < 0 ↔ y ∈ SmallCover.Draft.Clip.half p u
+constructor:
+  SmallCover.Draft.Clip.Position.Raw.Trimmed.mk {M : Set SmallCover.Draft.Stars.Space} {p : SmallCover.Draft.Clip.Blade}
+    {u : Bool} {F : List SmallCover.Draft.Clip.Facet}
+    (localChart : SmallCover.Draft.Clip.Position.Raw.flat (M ∩ SmallCover.Draft.Clip.half p u))
+    (cover :
+      frontier M ∩ closure (SmallCover.Draft.Clip.half p u) ∪ closure M ∩ SmallCover.Draft.Clip.plane p =
+        ⋃ f ∈ F, SmallCover.Draft.Clip.Position.panel f)
+    (proper : ∀ f ∈ F, ∃ x, SmallCover.Draft.Stars.vol f.1 f.2.1 f.2.2 x ≠ 0)
+    (shared : List.Pairwise SmallCover.Draft.Clip.Position.Raw.meets F)
+    (normal :
+      ∀ f ∈ F,
+        SmallCover.Draft.Clip.Position.heart f ⊆ SmallCover.Draft.Clip.half p u ∧
+            SmallCover.Draft.Clip.Position.Raw.outside M f ∨
+          SmallCover.Draft.Clip.Position.heart f ⊆ M ∧
+            ∀ (y : Fin 3 → ℝ), SmallCover.Draft.Stars.vol f.1 f.2.1 f.2.2 y < 0 ↔ y ∈ SmallCover.Draft.Clip.half p u) :
+    SmallCover.Draft.Clip.Position.Raw.Trimmed M p u F
+structure SmallCover.Draft.Clip.Position.Raw.Routine : Type
+number of parameters: 0
+fields:
+  SmallCover.Draft.Clip.Position.Raw.Routine.c : ℕ
+  SmallCover.Draft.Clip.Position.Raw.Routine.call : List SmallCover.Draft.Clip.Facet →
+      SmallCover.Draft.Clip.Blade → Bool → SmallCover.Draft.Clip.Position.Raw.Answer
+  SmallCover.Draft.Clip.Position.Raw.Routine.guarantee : ∀ {M : Set SmallCover.Draft.Stars.Space}
+      {L : List SmallCover.Draft.Clip.Facet} (p : SmallCover.Draft.Clip.Blade) (u : Bool),
+      SmallCover.Draft.Clip.Position.Raw.Sheet M L →
+        SmallCover.Draft.Clip.Position.Raw.transverse M p →
+          (M ∩ SmallCover.Draft.Clip.half p u).Nonempty →
+            (M ∩ SmallCover.Draft.Clip.half p !u).Nonempty →
+              let A := self.call L p u;
+              SmallCover.Draft.Clip.Position.Raw.Trimmed M p u A.triangles ∧
+                A.triangles.length ≤ 2 ^ self.c * L.length ∧
+                  A.time ≤ 2 ^ self.c * SmallCover.Draft.Grid.sortCost L.length ∧ A.memory ≤ 2 ^ self.c * L.length
+constructor:
+  SmallCover.Draft.Clip.Position.Raw.Routine.mk (c : ℕ)
+    (call :
+      List SmallCover.Draft.Clip.Facet → SmallCover.Draft.Clip.Blade → Bool → SmallCover.Draft.Clip.Position.Raw.Answer)
+    (guarantee :
+      ∀ {M : Set SmallCover.Draft.Stars.Space} {L : List SmallCover.Draft.Clip.Facet} (p : SmallCover.Draft.Clip.Blade)
+        (u : Bool),
+        SmallCover.Draft.Clip.Position.Raw.Sheet M L →
+          SmallCover.Draft.Clip.Position.Raw.transverse M p →
+            (M ∩ SmallCover.Draft.Clip.half p u).Nonempty →
+              (M ∩ SmallCover.Draft.Clip.half p !u).Nonempty →
+                let A := call L p u;
+                SmallCover.Draft.Clip.Position.Raw.Trimmed M p u A.triangles ∧
+                  A.triangles.length ≤ 2 ^ c * L.length ∧
+                    A.time ≤ 2 ^ c * SmallCover.Draft.Grid.sortCost L.length ∧ A.memory ≤ 2 ^ c * L.length) :
+    SmallCover.Draft.Clip.Position.Raw.Routine
+Theorem 13. Input and cost conventions.
+def SmallCover.Draft.Clip.Position.Raw.input : {m : ℕ} →
+  (Fin m → SmallCover.Draft.Grid.Triple) → List SmallCover.Draft.Clip.Facet :=
+fun {m} M =>
+  List.map
+    (fun i =>
+      (SmallCover.Draft.Stars.Fans.pt (M i 0), SmallCover.Draft.Stars.Fans.pt (M i 1),
+        SmallCover.Draft.Stars.Fans.pt (M i 2)))
+    (List.finRange m)
+def SmallCover.Draft.Clip.Position.Raw.warm : ℕ → ℕ :=
+fun m => 1024 * SmallCover.Draft.Grid.sortCost m
+def SmallCover.Draft.Clip.Position.Raw.budget : SmallCover.Draft.Clip.Cutter → ℕ → ℕ → ℕ :=
+fun C m b =>
+  (1024 + (28 * SmallCover.Draft.Clip.Cursor.factor C + 1) + SmallCover.Draft.Clip.haloFactor C) *
+    SmallCover.Draft.Clip.Cursor.baseTime m b
+Lemma 34. Polygon convention, unit overlay, exchange and support.
+structure SmallCover.Draft.Scheme.Citations.Polygon (P : Set SmallCover.Draft.Exchange.XY) : Prop
+number of parameters: 1
+fields:
+  SmallCover.Draft.Scheme.Citations.Polygon.cp : IsCompact P
+  SmallCover.Draft.Scheme.Citations.Polygon.reg : closure (interior P) = P
+  SmallCover.Draft.Scheme.Citations.Polygon.joined : IsConnected (interior P)
+  SmallCover.Draft.Scheme.Citations.Polygon.finiteEdges : SmallCover.Draft.Scheme.Citations.straight P
+  SmallCover.Draft.Scheme.Citations.Polygon.arc : ∀ x ∈ frontier P,
+      SmallCover.Draft.Scheme.Citations.localArc (frontier P) x
+constructor:
+  SmallCover.Draft.Scheme.Citations.Polygon.mk {P : Set SmallCover.Draft.Exchange.XY} (cp : IsCompact P)
+    (reg : closure (interior P) = P) (joined : IsConnected (interior P))
+    (finiteEdges : SmallCover.Draft.Scheme.Citations.straight P)
+    (arc : ∀ x ∈ frontier P, SmallCover.Draft.Scheme.Citations.localArc (frontier P) x) :
+    SmallCover.Draft.Scheme.Citations.Polygon P
+def SmallCover.Draft.Scheme.Citations.unitPiece : Set SmallCover.Draft.Exchange.XY →
+  Set SmallCover.Draft.Exchange.XY → Prop :=
+fun P A =>
+  ∃ o,
+    ∃ y ∈ interior P ∩ SmallCover.Draft.Grid.box o 1,
+      A = closure (connectedComponentIn (interior P ∩ SmallCover.Draft.Grid.box o 1) y)
+def SmallCover.Draft.Scheme.Citations.contracts : Set SmallCover.Draft.Exchange.XY → Prop :=
+fun R =>
+  ∀ (γ : ℝ → SmallCover.Draft.Exchange.XY),
+    ContinuousOn γ (Set.Icc 0 1) →
+      Set.MapsTo γ (Set.Icc 0 1) R →
+        γ 0 = γ 1 →
+          ∃ h,
+            ContinuousOn h (Set.Icc 0 1 ×ˢ Set.Icc 0 1) ∧
+              Set.MapsTo h (Set.Icc 0 1 ×ˢ Set.Icc 0 1) R ∧
+                (∀ t ∈ Set.Icc 0 1, h (t, 0) = γ t ∧ h (t, 1) = γ 0) ∧
+                  ∀ s ∈ Set.Icc 0 1, h (0, s) = γ 0 ∧ h (1, s) = γ 0
+structure SmallCover.Draft.Scheme.Citations.SimpleRegion (R : Set SmallCover.Draft.Exchange.XY) : Prop
+number of parameters: 1
+fields:
+  SmallCover.Draft.Scheme.Citations.SimpleRegion.compact : IsCompact R
+  SmallCover.Draft.Scheme.Citations.SimpleRegion.paths : IsPathConnected R
+  SmallCover.Draft.Scheme.Citations.SimpleRegion.loops : SmallCover.Draft.Scheme.Citations.contracts R
+constructor:
+  SmallCover.Draft.Scheme.Citations.SimpleRegion.mk {R : Set SmallCover.Draft.Exchange.XY} (compact : IsCompact R)
+    (paths : IsPathConnected R) (loops : SmallCover.Draft.Scheme.Citations.contracts R) :
+    SmallCover.Draft.Scheme.Citations.SimpleRegion R
+def SmallCover.Draft.Scheme.Citations.passes : Set SmallCover.Draft.Exchange.XY →
+  Set SmallCover.Draft.Exchange.XY → SmallCover.Draft.Exchange.XY → Prop :=
+fun A B x => x ∈ closure (frontier A ∩ interior B) ∧ x ∈ closure (frontier A ∩ Bᶜ)
+def SmallCover.Draft.Scheme.Citations.Proper : SmallCover.Draft.Exchange.RegionClass :=
+fun I R =>
+  Function.Injective R ∧
+    (∀ (i : I), SmallCover.Draft.Scheme.Citations.SimpleRegion (R i)) ∧
+      ∀ (i j : I),
+        i ≠ j →
+          IsPreconnected (R i \ R j) ∧
+            (frontier (R i) ∩ frontier (R j)).Finite ∧
+              ∀ x ∈ frontier (R i) ∩ frontier (R j), SmallCover.Draft.Scheme.Citations.passes (R i) (R j) x
+def SmallCover.Draft.Scheme.Citations.Weak : SmallCover.Draft.Exchange.RegionClass :=
+fun I R =>
+  Function.Injective R ∧
+    (∀ (i : I), SmallCover.Draft.Scheme.Citations.SimpleRegion (R i)) ∧
+      ∀ (i j : I), i ≠ j → IsConnected (R i \ R j) ∨ IsConnected (R j \ R i)
+def SmallCover.Draft.Scheme.Citations.UnitOverlay : SmallCover.Draft.Exchange.RegionClass → Prop :=
+fun K =>
+  ∀ (P : Set SmallCover.Draft.Exchange.XY),
+    SmallCover.Draft.Scheme.Citations.Polygon P →
+      ∀ {I : Type} [inst : Fintype I] (A : I → Set SmallCover.Draft.Exchange.XY),
+        Function.Injective A →
+          (∀ (i : I), SmallCover.Draft.Scheme.Citations.unitPiece P (A i)) →
+            P ⊆ ⋃ i, A i →
+              ∃ R Y,
+                K I R ∧
+                  Y.Finite ∧
+                    (∀ x ∈ SmallCover.Draft.Scheme.clean P A,
+                        ∃ y ∈ Y, y ∈ connectedComponentIn (SmallCover.Draft.Scheme.clean P A) x) ∧
+                      ∀ (i : I), A i ∩ Y = R i ∩ Y
+def SmallCover.Draft.Scheme.Citations.ExchangeInput : ℝ → Prop :=
+fun c =>
+  ∀ {I : Type} [inst : Fintype I] [inst : DecidableEq I] (R : I → Set SmallCover.Draft.Exchange.XY),
+    SmallCover.Draft.Scheme.Citations.Proper I R →
+      ∀ (Y : Set SmallCover.Draft.Exchange.XY),
+        Y.Finite →
+          ∀ (A B : Finset I),
+            SmallCover.Draft.Exchange.hits R Y A →
+              SmallCover.Draft.Exchange.hits R Y B →
+                ∀ (γ : ℝ),
+                  0 < γ →
+                    γ ≤ 1 →
+                      (1 + γ) * ↑B.card ≤ ↑A.card →
+                        0 < A.card →
+                          ∃ Z W,
+                            Z ⊆ A ∧
+                              W ⊆ B ∧
+                                ↑Z.card ≤ c / γ ^ 2 ∧ W.card < Z.card ∧ SmallCover.Draft.Exchange.hits R Y (A \ Z ∪ W)
+structure SmallCover.Draft.Scheme.Citations.Lines {I : Type} (G : I → I → Prop) : Type
+number of parameters: 2
+fields:
+  SmallCover.Draft.Scheme.Citations.Lines.p : I → SmallCover.Draft.Plane
+  SmallCover.Draft.Scheme.Citations.Lines.inj : Function.Injective self.p
+  SmallCover.Draft.Scheme.Citations.Lines.avoids : ∀ (i j : I),
+      G i j → ∀ (k : I), k ≠ i → k ≠ j → self.p k ∉ SmallCover.Draft.Scheme.Citations.line (self.p i) (self.p j)
+  SmallCover.Draft.Scheme.Citations.Lines.dis : ∀ (i j k l : I),
+      G i j →
+        G k l →
+          i ≠ k →
+            i ≠ l →
+              j ≠ k →
+                j ≠ l →
+                  Disjoint (SmallCover.Draft.Scheme.Citations.line (self.p i) (self.p j))
+                    (SmallCover.Draft.Scheme.Citations.line (self.p k) (self.p l))
+constructor:
+  SmallCover.Draft.Scheme.Citations.Lines.mk {I : Type} {G : I → I → Prop} (p : I → SmallCover.Draft.Plane)
+    (inj : Function.Injective p)
+    (avoids : ∀ (i j : I), G i j → ∀ (k : I), k ≠ i → k ≠ j → p k ∉ SmallCover.Draft.Scheme.Citations.line (p i) (p j))
+    (dis :
+      ∀ (i j k l : I),
+        G i j →
+          G k l →
+            i ≠ k →
+              i ≠ l →
+                j ≠ k →
+                  j ≠ l →
+                    Disjoint (SmallCover.Draft.Scheme.Citations.line (p i) (p j))
+                      (SmallCover.Draft.Scheme.Citations.line (p k) (p l))) :
+    SmallCover.Draft.Scheme.Citations.Lines G
+def SmallCover.Draft.Scheme.Citations.SquareSupport : Prop :=
+∀ {C : Type} [inst : Fintype C] [inst : DecidableEq C] (R : C → Set SmallCover.Draft.Exchange.XY),
+  SmallCover.Draft.Scheme.Citations.Weak C R →
+    ∀ (T : Finset C) (Y : Set SmallCover.Draft.Exchange.XY),
+      Y.Finite →
+        ∀ (r : SmallCover.Draft.Exchange.XY → ℝ),
+          (∀ x ∈ Y, 0 < r x) →
+            (∀ x ∈ Y, ∀ y ∈ Y, x ≠ y → Disjoint (Metric.closedBall x (r x)) (Metric.closedBall y (r y))) →
+              ∃ G,
+                Nonempty (SmallCover.Draft.Scheme.Citations.Lines G) ∧
+                  ∀ x ∈ Y,
+                    ∀ u ∈ T,
+                      (R u ∩ Metric.closedBall x (r x)).Nonempty →
+                        ∀ v ∈ T,
+                          (R v ∩ Metric.closedBall x (r x)).Nonempty →
+                            Relation.ReflTransGen
+                              (fun a b => G a b ∧ b ∈ T ∧ (R b ∩ Metric.closedBall x (r x)).Nonempty) u v
+Lemma 36. Fixed class of binary structures.
+@[reducible] def SmallCover.Draft.Logic.Stretch.Point : {C : Type} → Set (Finset C) → ℕ → Type :=
+fun {C} N d => Option (C ⊕ ↑N ⊕ ↑N × C × Fin (d + 1))
+inductive SmallCover.Draft.Logic.Stretch.Arc : {C : Type} →
+  (N : Set (Finset C)) →
+    (d : ℕ) → SmallCover.Draft.Logic.Stretch.Point N d → SmallCover.Draft.Logic.Stretch.Point N d → Prop
+number of parameters: 3
+constructors:
+SmallCover.Draft.Logic.Stretch.Arc.first : ∀ {C : Type} {N : Set (Finset C)} {d : ℕ} (F : ↑N),
+  ∀ x ∈ ↑F,
+    SmallCover.Draft.Logic.Stretch.Arc N d (SmallCover.Draft.Logic.Stretch.item x)
+      (SmallCover.Draft.Logic.Stretch.link F x 0)
+SmallCover.Draft.Logic.Stretch.Arc.step : ∀ {C : Type} {N : Set (Finset C)} {d : ℕ} (F : ↑N) (x : C)
+  (i j : Fin (d + 1)),
+  x ∈ ↑F →
+    ↑i + 1 = ↑j →
+      SmallCover.Draft.Logic.Stretch.Arc N d (SmallCover.Draft.Logic.Stretch.link F x i)
+        (SmallCover.Draft.Logic.Stretch.link F x j)
+SmallCover.Draft.Logic.Stretch.Arc.last : ∀ {C : Type} {N : Set (Finset C)} {d : ℕ} (F : ↑N),
+  ∀ x ∈ ↑F,
+    SmallCover.Draft.Logic.Stretch.Arc N d (SmallCover.Draft.Logic.Stretch.link F x (Fin.last d))
+      (SmallCover.Draft.Logic.Stretch.demand F)
+inductive SmallCover.Draft.Logic.Stretch.Route : {X : Type} → (X → X → Prop) → Set X → X → X → ℕ → Prop
+number of parameters: 4
+constructors:
+SmallCover.Draft.Logic.Stretch.Route.nil : ∀ {X : Type} {R : X → X → Prop} {U : Set X} {x : X},
+  SmallCover.Draft.Logic.Stretch.Route R U x x 0
+SmallCover.Draft.Logic.Stretch.Route.more : ∀ {X : Type} {R : X → X → Prop} {U : Set X} {x y z : X} {n : ℕ},
+  SmallCover.Draft.Logic.Stretch.Route R U x y n →
+    y ∈ U → SmallCover.Draft.Logic.Stretch.adj R y z → SmallCover.Draft.Logic.Stretch.Route R U x z (n + 1)
+structure SmallCover.Draft.Logic.Stretch.Model {X : Type} (R : X → X → Prop) (V E : Type) [DecidableEq V] (r : ℕ) : Type
+number of parameters: 6
+fields:
+  SmallCover.Draft.Logic.Stretch.Model.branch : V → X
+  SmallCover.Draft.Logic.Stretch.Model.inj : Function.Injective self.branch
+  SmallCover.Draft.Logic.Stretch.Model.src : E → V
+  SmallCover.Draft.Logic.Stretch.Model.dst : E → V
+  SmallCover.Draft.Logic.Stretch.Model.distinct : ∀ (e : E), self.src e ≠ self.dst e
+  SmallCover.Draft.Logic.Stretch.Model.simple : Function.Injective fun e => {self.src e, self.dst e}
+  SmallCover.Draft.Logic.Stretch.Model.mid : E → Set X
+  SmallCover.Draft.Logic.Stretch.Model.off : ∀ (e : E) (v : V), self.branch v ∉ self.mid e
+  SmallCover.Draft.Logic.Stretch.Model.privateAt : ∀ (e f : E), e ≠ f → Disjoint (self.mid e) (self.mid f)
+  SmallCover.Draft.Logic.Stretch.Model.path : ∀ (e : E),
+      ∃ n ≤ 2 * r + 1,
+        SmallCover.Draft.Logic.Stretch.Route R (insert (self.branch (self.src e)) (self.mid e))
+          (self.branch (self.src e)) (self.branch (self.dst e)) n
+  SmallCover.Draft.Logic.Stretch.Model.port : V → E → X
+  SmallCover.Draft.Logic.Stretch.Model.next : ∀ (v : V) (e : E),
+      v = self.src e ∨ v = self.dst e → SmallCover.Draft.Logic.Stretch.adj R (self.branch v) (self.port v e)
+  SmallCover.Draft.Logic.Stretch.Model.unique : ∀ (v : V) (e f : E),
+      v = self.src e ∨ v = self.dst e → v = self.src f ∨ v = self.dst f → self.port v e = self.port v f → e = f
+constructor:
+  SmallCover.Draft.Logic.Stretch.Model.mk {X : Type} {R : X → X → Prop} {V E : Type} [DecidableEq V] {r : ℕ}
+    (branch : V → X) (inj : Function.Injective branch) (src dst : E → V) (distinct : ∀ (e : E), src e ≠ dst e)
+    (simple : Function.Injective fun e => {src e, dst e}) (mid : E → Set X) (off : ∀ (e : E) (v : V), branch v ∉ mid e)
+    (privateAt : ∀ (e f : E), e ≠ f → Disjoint (mid e) (mid f))
+    (path :
+      ∀ (e : E),
+        ∃ n ≤ 2 * r + 1,
+          SmallCover.Draft.Logic.Stretch.Route R (insert (branch (src e)) (mid e)) (branch (src e)) (branch (dst e)) n)
+    (port : V → E → X)
+    (next : ∀ (v : V) (e : E), v = src e ∨ v = dst e → SmallCover.Draft.Logic.Stretch.adj R (branch v) (port v e))
+    (unique : ∀ (v : V) (e f : E), v = src e ∨ v = dst e → v = src f ∨ v = dst f → port v e = port v f → e = f) :
+    SmallCover.Draft.Logic.Stretch.Model R V E r
+def SmallCover.Draft.Logic.Stretch.cap : ℕ → ℕ :=
+fun r => ⌈3 * Real.exp 1⌉₊ * ((2 * (2 * r + 1) + 1) * (2 * r + 1) + 1)
+def SmallCover.Draft.Logic.Stretch.bound : ℕ → ℕ :=
+fun r => SmallCover.Draft.Logic.Stretch.cap r + (2 * r + 3)
+def SmallCover.Draft.Logic.Stretch.Sparse : {X : Type} → (X → X → Prop) → Prop :=
+fun {X} R =>
+  ∀ (V E : Type) [inst : DecidableEq V] [inst_1 : Fintype V] [inst_2 : Fintype E] (r : ℕ),
+    SmallCover.Draft.Logic.Stretch.Model R V E r →
+      Fintype.card E ≤ SmallCover.Draft.Logic.Stretch.bound r * Fintype.card V
+structure SmallCover.Draft.Logic.Stretch.Labels (X : Type) (s t : ℕ) : Type
+number of parameters: 3
+fields:
+  SmallCover.Draft.Logic.Stretch.Labels.elem : X → Prop
+  SmallCover.Draft.Logic.Stretch.Labels.row : X → Prop
+  SmallCover.Draft.Logic.Stretch.Labels.chosen : X → Prop
+  SmallCover.Draft.Logic.Stretch.Labels.pin : SmallCover.Draft.Logic.Vars s t → X → Prop
+constructor:
+  SmallCover.Draft.Logic.Stretch.Labels.mk {X : Type} {s t : ℕ} (elem row chosen : X → Prop)
+    (pin : SmallCover.Draft.Logic.Vars s t → X → Prop) : SmallCover.Draft.Logic.Stretch.Labels X s t
+def SmallCover.Draft.Logic.Stretch.chain : {X : Type} → (X → X → Prop) → X → ℕ → X → Prop :=
+fun {X} R x x_1 x_2 =>
+  Nat.brecOn (motive := fun x => X → Prop) x_1
+    (fun x_3 f x_4 =>
+      (match (motive := (x : ℕ) → X → Nat.below (motive := fun x => X → Prop) x → Prop) x_3, x_4 with
+        | 0, y => fun x_5 => y = x
+        | k.succ, y => fun x => ∃ z, x.1 z ∧ R z y)
+        f)
+    x_2
+def SmallCover.Draft.Logic.Stretch.sentence : {s t : ℕ} →
+  {X : Type} → (X → X → Prop) → SmallCover.Draft.Logic.Stretch.Labels X s t → ℕ → Prop :=
+fun {s t} {X} R P d =>
+  ∃ e,
+    (∀ (i : SmallCover.Draft.Logic.Vars s t), P.elem (e i) ∧ P.pin i (e i)) ∧
+      Function.Injective (e ∘ Sum.inl) ∧
+        Function.Injective (e ∘ Sum.inr) ∧
+          (∀ (i : Fin s), P.chosen (e (Sum.inl i))) ∧
+            (∀ (i : Fin t), ¬P.chosen (e (Sum.inr i))) ∧
+              ∀ (w : X),
+                P.row w →
+                  ∃ z,
+                    P.elem z ∧
+                      SmallCover.Draft.Logic.Stretch.chain R z (d + 2) w ∧
+                        ((∃ i, e (Sum.inr i) = z) ∨ P.chosen z ∧ ¬∃ i, e (Sum.inl i) = z)
+structure SmallCover.Draft.Logic.Stretch.FixedClass : Type 1
+number of parameters: 0
+fields:
+  SmallCover.Draft.Logic.Stretch.FixedClass.price : ℕ → ℕ → ℕ
+  SmallCover.Draft.Logic.Stretch.FixedClass.effective : Computable₂ self.price
+  SmallCover.Draft.Logic.Stretch.FixedClass.degree : ℕ
+  SmallCover.Draft.Logic.Stretch.FixedClass.run : {X : Type} →
+      [inst : Fintype X] →
+        [inst : Nonempty X] →
+          (R : X → X → Prop) →
+            SmallCover.Draft.Logic.Stretch.Sparse R →
+              ℕ →
+                (b : ℕ) →
+                  (k : SmallCover.Draft.Logic.Shape b) →
+                    SmallCover.Draft.Logic.Stretch.Labels X ↑k.1 ↑k.2 → SmallCover.Draft.Ray.Run Bool
+  SmallCover.Draft.Logic.Stretch.FixedClass.answer : ∀ {X : Type} [inst : Fintype X] [inst_1 : Nonempty X]
+      (R : X → X → Prop) (h : SmallCover.Draft.Logic.Stretch.Sparse R) (d b : ℕ) (k : SmallCover.Draft.Logic.Shape b)
+      (P : SmallCover.Draft.Logic.Stretch.Labels X ↑k.1 ↑k.2),
+      (self.run R h d b k P).val = true ↔ SmallCover.Draft.Logic.Stretch.sentence R P d
+  SmallCover.Draft.Logic.Stretch.FixedClass.work : ∀ {X : Type} [inst : Fintype X] [inst_1 : Nonempty X]
+      (R : X → X → Prop) (h : SmallCover.Draft.Logic.Stretch.Sparse R) (d b : ℕ) (k : SmallCover.Draft.Logic.Shape b)
+      (P : SmallCover.Draft.Logic.Stretch.Labels X ↑k.1 ↑k.2),
+      (self.run R h d b k P).work ≤ self.price d b * Fintype.card X ^ self.degree
+constructor:
+  SmallCover.Draft.Logic.Stretch.FixedClass.mk (price : ℕ → ℕ → ℕ) (effective : Computable₂ price) (degree : ℕ)
+    (run :
+      {X : Type} →
+        [inst : Fintype X] →
+          [inst : Nonempty X] →
+            (R : X → X → Prop) →
+              SmallCover.Draft.Logic.Stretch.Sparse R →
+                ℕ →
+                  (b : ℕ) →
+                    (k : SmallCover.Draft.Logic.Shape b) →
+                      SmallCover.Draft.Logic.Stretch.Labels X ↑k.1 ↑k.2 → SmallCover.Draft.Ray.Run Bool)
+    (answer :
+      ∀ {X : Type} [inst : Fintype X] [inst_1 : Nonempty X] (R : X → X → Prop)
+        (h : SmallCover.Draft.Logic.Stretch.Sparse R) (d b : ℕ) (k : SmallCover.Draft.Logic.Shape b)
+        (P : SmallCover.Draft.Logic.Stretch.Labels X ↑k.1 ↑k.2),
+        (run R h d b k P).val = true ↔ SmallCover.Draft.Logic.Stretch.sentence R P d)
+    (work :
+      ∀ {X : Type} [inst : Fintype X] [inst_1 : Nonempty X] (R : X → X → Prop)
+        (h : SmallCover.Draft.Logic.Stretch.Sparse R) (d b : ℕ) (k : SmallCover.Draft.Logic.Shape b)
+        (P : SmallCover.Draft.Logic.Stretch.Labels X ↑k.1 ↑k.2),
+        (run R h d b k P).work ≤ price d b * Fintype.card X ^ degree) :
+    SmallCover.Draft.Logic.Stretch.FixedClass
+def SmallCover.Draft.Logic.Stretch.FixedClass.prepare : ℕ → ℕ → ℕ → ℕ :=
+fun d b m => (d + b + 64) ^ 6 * m ^ 5
+def SmallCover.Draft.Logic.Stretch.FixedClass.factor : SmallCover.Draft.Logic.Stretch.FixedClass → ℕ → ℕ → ℕ :=
+fun F d b => F.price d b * (d + 2) ^ F.degree + (d + b + 64) ^ 6 * (d + 2) ^ 5
+Section claims, cost conventions and cited mathematical inputs
+def SmallCover.Draft.Vegas.admissible : Set SmallCover.Point3 → SmallCover.Point3 → Set SmallCover.Point3 → Prop :=
+fun P a Q =>
+  Q ⊆ P ∧
+    Q ⊆ SmallCover.unitCube a ∧
+      ∃ U,
+        IsConnected U ∧
+          IsOpen U ∧ Q = closure U ∧ ∃ J, ∃ (_ : Finite J), ∃ l d, SmallCover.Cellwise (SmallCover.affineCell l d) U
+def SmallCover.Draft.Vegas.done : {n B : ℕ} →
+  [inst : NeZero n] → {M : Fin n → SmallCover.Draft.Grid.Triple} → SmallCover.Draft.Vegas.Slots M B → Prop :=
+fun {n B} [NeZero n] {M} S => ∀ (z : { x // x ∈ SmallCover.Draft.Vegas.zones M }), SmallCover.Draft.Vegas.finished (S z)
+def SmallCover.Draft.Vegas.output : {n B : ℕ} →
+  [inst : NeZero n] →
+    {M : Fin n → SmallCover.Draft.Grid.Triple} → SmallCover.Draft.Vegas.Slots M B → SmallCover.Draft.Vegas.Whole :=
+fun {n B} [NeZero n] {M} S =>
+  SmallCover.unionCover fun z => Finset.image SmallCover.Draft.Vegas.anchor (SmallCover.Draft.Vegas.select (S z))
+def SmallCover.Draft.Vegas.bill : {n B : ℕ} →
+  [inst : NeZero n] →
+    {M : Fin n → SmallCover.Draft.Grid.Triple} →
+      SmallCover.Draft.Lattice.Counter → SmallCover.Draft.Vegas.Live M B → ℝ :=
+fun {n B} [NeZero n] {M} F e =>
+  ↑(SmallCover.Draft.Vegas.setupFee F n B
+        (SmallCover.Draft.Scan.scan (SmallCover.Draft.Events.meshLo M) (SmallCover.Draft.Events.meshHi M)).card) +
+    (∑' (t : ℕ), SmallCover.Draft.Vegas.activity e t) * ↑(SmallCover.Draft.Vegas.price F n B)
+def SmallCover.Draft.Vegas.Correct : Set SmallCover.Point3 → ℕ → ℕ → SmallCover.Draft.Vegas.Whole → Prop :=
+fun P n k R =>
+  (∀ u ∈ R, SmallCover.Draft.Vegas.admissible P u.1 (SmallCover.completePiece P u.1 u.2)) ∧
+    ⋃ u ∈ R, SmallCover.completePiece P u.1 u.2 = P ∧ ↑(Finset.card R) ≤ 2048 * (36 + 8 * Real.log (↑n + 2)) * ↑k
+def SmallCover.Draft.Vegas.Guarantee : {n : ℕ} →
+  [inst : NeZero n] →
+    SmallCover.Draft.Lattice.Counter →
+      ℕ → (Fin n → SmallCover.Draft.Grid.Triple) → ℕ → Set SmallCover.Point3 → ℕ → Prop :=
+fun {n} [NeZero n] F d M B P k =>
+  (∀ (S : SmallCover.Draft.Vegas.Slots M B),
+      SmallCover.Draft.Vegas.done S → SmallCover.Draft.Vegas.Correct P n k (SmallCover.Draft.Vegas.output S)) ∧
+    ∃ (e : SmallCover.Draft.Vegas.Live M B),
+      Summable (SmallCover.Draft.Vegas.activity e) ∧
+        Filter.Tendsto (SmallCover.Draft.Vegas.activity e) Filter.atTop (nhds 0) ∧
+          SmallCover.Draft.Vegas.bill F e ≤ (↑n + ↑B + ↑k + 2) ^ d
+def SmallCover.Draft.Panels.View.words : ℕ → ℕ :=
+fun n => 4096 * (n + 20) ^ 2 * (SmallCover.Draft.Panels.View.cap (n + 12) + 1) ^ 8
+def SmallCover.Draft.Panels.View.arrays : {J : Type} →
+  [inst : Fintype J] → SmallCover.Draft.Panels.View J → Finset SmallCover.Draft.Grid.Coord → ℕ → ℕ :=
+fun {J} [Fintype J] V L b => 10 + L.card + (SmallCover.Draft.Grid.groups L b).card + L.card * (b + 1) ^ 3 + V.tests L b
+def SmallCover.Draft.Panels.View.releaseCost : ℕ → ℕ → ℕ :=
+fun n b => 29 * SmallCover.Draft.Panels.View.visitCost n b
+def SmallCover.Draft.Panels.View.Listing : {J : Type} →
+  [inst : Fintype J] →
+    {b : ℕ} → SmallCover.Draft.Panels.View J → 0 < b → Set SmallCover.Draft.Stars.Space → ℝ → ℕ → Prop :=
+fun {J} [Fintype J] {b} V p P ε K =>
+  let f := SmallCover.Draft.Scheme.zoom 0 p;
+  let Y := ⇑f '' P;
+  let n := Fintype.card J;
+  ∃ _inst,
+    ∃ (G : SmallCover.Draft.Grid.Atoms (interior Y) V.address V.patch),
+      let s := SmallCover.Draft.Clip.Cursor.sortedBlocks (SmallCover.Draft.Grid.activeBlocks b V.address);
+      let L := SmallCover.Draft.Clip.Cursor.arrivals G p s.card;
+      let job := fun j => ⇑f.symm '' j.2;
+      (∀ (z : SmallCover.Draft.Grid.Coord) (j : SmallCover.Draft.Grid.Key3),
+          j ∈ SmallCover.Draft.Clip.Position.lookupVoxel G p z ↔
+            j ∈ L.toFinset ∧ (interior (job j) ∩ ⇑f.symm '' SmallCover.Draft.Grid.win 0 z).Nonempty) ∧
+        (∀ (u : SmallCover.Draft.Grid.Block),
+            SmallCover.Draft.Panels.View.words n *
+                SmallCover.Draft.Grid.sortCost (V.arrays (SmallCover.Draft.Clip.neighborhood b u) b) ≤
+              SmallCover.Draft.Panels.View.visitCost n b) ∧
+          (∀ i ≤ s.card,
+              V.nextBlock b (SmallCover.Draft.Clip.Cursor.before s i) = SmallCover.Draft.Clip.Cursor.atRank s i) ∧
+            L.Nodup ∧
+              SmallCover.Draft.Grid.deadline s.card L.length = s.card ∧
+                (∀ (i : Fin L.length),
+                    let r := SmallCover.Draft.Grid.deadline s.card (↑i + 1);
+                    (∃ (w : ↑i < (SmallCover.Draft.Clip.Cursor.arrivals G p r).length),
+                        (SmallCover.Draft.Clip.Cursor.arrivals G p r)[↑i] = L[↑i]) ∧
+                      (r + 1 - SmallCover.Draft.Grid.deadline s.card ↑i) * SmallCover.Draft.Panels.View.visitCost n b +
+                          SmallCover.Draft.Panels.View.words n ≤
+                        SmallCover.Draft.Panels.View.releaseCost n b) ∧
+                  s.card ≤ 8 * K ∧
+                    SmallCover.Draft.Panels.View.total n b s.card L.length ≤
+                        K * SmallCover.Draft.Panels.View.releaseCost n b ∧
+                      L.length ≤ (b + 1) ^ 3 * K ∧
+                        (∀ j ∈ L, SmallCover.Draft.Grid.Good P (1 + ε) (job j)) ∧
+                          ⋃ j ∈ L.toFinset, job j = P ∧
+                            (∀ j ∈ L, ∃! v, V.readJob b v = j) ∧
+                              ∀ (v : V.Job b),
+                                SmallCover.Draft.Stars.Complex3.MeshOf (V.render b v) (V.readJob b v).2 ∧
+                                  (V.render b v).length ≤ SmallCover.Draft.Panels.View.cap n ^ 3
+def SmallCover.Draft.Mesh.Hardness.CoverToPartition : Prop :=
+∀ (P : Set SmallCover.Draft.Plane),
+  SmallCover.Draft.Mesh.polygon P →
+    ∀ (k : ℕ),
+      SmallCover.Draft.Mesh.Hardness.plan SmallCover.Draft.Mesh.Hardness.Mode.connected
+          SmallCover.Draft.Mesh.Hardness.Task.cover P k →
+        SmallCover.Draft.Mesh.Hardness.yes SmallCover.Draft.Mesh.Hardness.Mode.connected
+          SmallCover.Draft.Mesh.Hardness.Task.partition P k
+def SmallCover.Draft.Mesh.Hardness.reducesClique : SmallCover.Draft.Mesh.Hardness.Mode →
+  SmallCover.Draft.Mesh.Hardness.Task → Prop :=
+fun s t =>
+  ∃ d,
+    ∀ (G : SmallCover.Draft.Mesh.Hardness.Source),
+      let z := SmallCover.Draft.Mesh.Hardness.target s G;
+      let n := (G.size + 2) ^ d;
+      SmallCover.Draft.Mesh.Hardness.localOps s G ≤ n ∧
+        SmallCover.Draft.Mesh.Hardness.small z.1 n ∧
+          z.2 ≤ n ∧
+            SmallCover.Draft.Mesh.Hardness.validInput s z.1 ∧
+              0 < z.2 ∧
+                z.2 ≤ (120 * (G.want + 2) + 41) ^ 2 ∧
+                  (SmallCover.Draft.Mesh.Hardness.yes s t (SmallCover.Draft.Mesh.Rim.decode z.1) z.2 ↔ G.hit)
+def SmallCover.Draft.Mesh.Hardness.testsClique : (SmallCover.Draft.Mesh.Hardness.Source →
+    SmallCover.Draft.Ray.Run Bool) →
+  Prop :=
+fun A =>
+  (∀ (G : SmallCover.Draft.Mesh.Hardness.Source), (A G).val = true ↔ G.hit) ∧
+    ∃ f d, Computable f ∧ ∀ (G : SmallCover.Draft.Mesh.Hardness.Source), (A G).work ≤ f G.want * (G.size + 2) ^ d
+structure SmallCover.Draft.Mesh.Hardness.Conclusion (s : SmallCover.Draft.Mesh.Hardness.Mode)
+  (t : SmallCover.Draft.Mesh.Hardness.Task) : Prop
+number of parameters: 2
+fields:
+  SmallCover.Draft.Mesh.Hardness.Conclusion.map : SmallCover.Draft.Mesh.Hardness.reducesClique s t
+  SmallCover.Draft.Mesh.Hardness.Conclusion.search : ∀ (D : SmallCover.Draft.Mesh.Hardness.Oracle Bool),
+      SmallCover.Draft.Mesh.Hardness.decides s t D →
+        SmallCover.Draft.Mesh.Hardness.uniformTime s D →
+          SmallCover.Draft.Mesh.Hardness.testsClique (SmallCover.Draft.Mesh.Hardness.decideClique s D)
+  SmallCover.Draft.Mesh.Hardness.Conclusion.exact_side : SmallCover.Draft.Mesh.Hardness.excludesScheme s t
+constructor:
+  SmallCover.Draft.Mesh.Hardness.Conclusion.mk {s : SmallCover.Draft.Mesh.Hardness.Mode}
+    {t : SmallCover.Draft.Mesh.Hardness.Task} (map : SmallCover.Draft.Mesh.Hardness.reducesClique s t)
+    (search :
+      ∀ (D : SmallCover.Draft.Mesh.Hardness.Oracle Bool),
+        SmallCover.Draft.Mesh.Hardness.decides s t D →
+          SmallCover.Draft.Mesh.Hardness.uniformTime s D →
+            SmallCover.Draft.Mesh.Hardness.testsClique (SmallCover.Draft.Mesh.Hardness.decideClique s D))
+    (exact_side : SmallCover.Draft.Mesh.Hardness.excludesScheme s t) : SmallCover.Draft.Mesh.Hardness.Conclusion s t
+def SmallCover.Draft.Mesh.Hardness.excludesScheme : SmallCover.Draft.Mesh.Hardness.Mode →
+  SmallCover.Draft.Mesh.Hardness.Task → Prop :=
+fun s t =>
+  ∀ (D : SmallCover.Draft.Mesh.Hardness.Oracle ℕ),
+    SmallCover.Draft.Mesh.Hardness.approximates s t D →
+      SmallCover.Draft.Mesh.Hardness.uniformTime s D →
+        SmallCover.Draft.Mesh.Hardness.testsClique (SmallCover.Draft.Mesh.Hardness.approximateClique s D)
+def SmallCover.Draft.Mesh.Hardness.approximates : SmallCover.Draft.Mesh.Hardness.Mode →
+  SmallCover.Draft.Mesh.Hardness.Task → SmallCover.Draft.Mesh.Hardness.Oracle ℕ → Prop :=
+fun s t R =>
+  ∀ (b : SmallCover.Draft.Mesh.Rim.Outline) (r : ℕ),
+    SmallCover.Draft.Mesh.Hardness.validInput s b →
+      0 < r →
+        let c := (R b r).val;
+        SmallCover.Draft.Mesh.Hardness.plan s t (SmallCover.Draft.Mesh.Rim.decode b) c ∧
+          ∀ (n : ℕ),
+            SmallCover.Draft.Mesh.Hardness.plan s t (SmallCover.Draft.Mesh.Rim.decode b) n → ↑c ≤ (1 + 1 / ↑r) * ↑n
+def SmallCover.Draft.Scheme.Citations.IntersectionSupport : Prop :=
+∀ {I J : Type} [inst : Fintype I] [inst : Fintype J] (A : I → Set SmallCover.Draft.Exchange.XY)
+  (B : J → Set SmallCover.Draft.Exchange.XY),
+  SmallCover.Draft.Scheme.Citations.Weak I A →
+    SmallCover.Draft.Scheme.Citations.Weak J B →
+      ∃ G,
+        Nonempty (SmallCover.Draft.Scheme.Citations.Lines G) ∧
+          ∀ (j : J) (i k : I),
+            (A i ∩ B j).Nonempty →
+              (A k ∩ B j).Nonempty → Relation.ReflTransGen (fun u v => G u v ∧ (A v ∩ B j).Nonempty) i k
+def SmallCover.Draft.Scheme.Citations.ConnectedClaim : SmallCover.Draft.Lattice.Counter →
+  SmallCover.Draft.Logic.Stretch.FixedClass → ℕ → Prop :=
+fun F Fo C =>
+  let mc := Fo.checker;
+  ∃ d,
+    Computable₂ (SmallCover.Draft.Scheme.Citations.scFactor Fo C d) ∧
+      ∀ {n B : ℕ} {E : Fin n → SmallCover.Draft.Ray.Edge} {P : Set SmallCover.Draft.Plane} {η δ : ℝ}
+        (h : SmallCover.Draft.Ray.Boundary E P) (pr : SmallCover.Draft.Reuse.proper E) (co : IsCompact P)
+        (inc : SmallCover.Draft.Ray.EdgeIncidence E),
+        SmallCover.Draft.Ray.EdgeHeight E B →
+          0 < η →
+            η ≤ 1 →
+              0 < δ →
+                δ ≤ 1 →
+                  SmallCover.Draft.Scheme.Citations.Polygon (SmallCover.Draft.Logic.polyXY P) →
+                    let M := SmallCover.Draft.Scheme.spanTiles η;
+                    let q := SmallCover.Draft.Scheme.density δ;
+                    let b := ⌈↑C / (η / 4) ^ 2⌉₊;
+                    let O := SmallCover.Draft.OverlayProof.verified SmallCover.Draft.Scheme.Citations.Polygon;
+                    let inp := ⋯;
+                    let cap := SmallCover.Draft.Scheme.maxRows O n B M q;
+                    let time := SmallCover.Draft.Scheme.localCap O mc n B M q b;
+                    ∃ (hp :
+                      ∀ (a : SmallCover.Draft.Ray.Origin),
+                        SmallCover.Draft.Scheme.Citations.Polygon (SmallCover.Draft.Logic.tileXY a q P))
+                      (m : 0 < M) (z : 0 < q),
+                      ∃ R,
+                        let s := SmallCover.Draft.Scheme.purchase m (SmallCover.Draft.Scheme.score F E B q R);
+                        (∀ (w : SmallCover.Draft.Planar.Shift M),
+                            SmallCover.Draft.Scheme.generated F O mc B w (η / 4) (↑C) h inp z hp (R w)) ∧
+                          (SmallCover.Draft.Scheme.costAll F E B q cap fun x x => time) +
+                                SmallCover.Draft.Scheme.perJob F (SmallCover.Draft.Reuse.linesSize n M q) (B + M + 2)
+                                  (SmallCover.Draft.Reuse.eventWidth B M q) ≤
+                              SmallCover.Draft.Scheme.Citations.scFactor Fo C d (SmallCover.Draft.Scheme.density η) q *
+                                (n + B + 1) ^ d ∧
+                            SmallCover.Draft.Scheme.report F E B q cap s (R s)
+                              (SmallCover.Draft.Grid.Good (SmallCover.Draft.Logic.polyXY P) (1 + δ))
+                              (SmallCover.Draft.Logic.polyXY P)
+                              (SmallCover.Draft.Scheme.readPart z s (SmallCover.Draft.Scheme.decodeJob E P B q s))
+                              (fun x => SmallCover.Draft.Scheme.joined (SmallCover.Draft.Logic.polyXY P)) η
+def SmallCover.Draft.Scheme.Citations.DisconnectedClaim : SmallCover.Draft.Lattice.Counter → Prop :=
+fun F =>
+  ∃ d,
+    ∀ {n B : ℕ} {E : Fin n → SmallCover.Draft.Ray.Edge} {P : Set SmallCover.Draft.Plane} {η δ : ℝ},
+      SmallCover.Draft.Ray.Boundary E P →
+        SmallCover.Draft.Reuse.proper E →
+          IsCompact P →
+            SmallCover.Draft.Ray.EdgeIncidence E →
+              SmallCover.Draft.Ray.EdgeHeight E B →
+                0 < η →
+                  η ≤ 1 →
+                    0 < δ →
+                      δ ≤ 1 →
+                        let M := SmallCover.Draft.Scheme.spanTiles η;
+                        let q := SmallCover.Draft.Scheme.density δ;
+                        let K' := (M * q + q) ^ 2;
+                        let R := fun s => SmallCover.Draft.Scheme.sweepRecords F E B q s;
+                        ∃ (m : 0 < M) (z : 0 < q),
+                          let s := SmallCover.Draft.Scheme.purchase m (SmallCover.Draft.Scheme.score F E B q R);
+                          ↑M * ↑q ^ 2 ≤ 36 / (η * δ ^ 2) ∧
+                            SmallCover.Draft.Scheme.costAll F E B q K' (SmallCover.Draft.Scheme.sweepBill F E B q) +
+                                  SmallCover.Draft.Scheme.perJob F (SmallCover.Draft.Reuse.linesSize n M q) (B + M + 2)
+                                    (SmallCover.Draft.Reuse.eventWidth B M q) ≤
+                                SmallCover.Draft.Scheme.dsTime d n B M q ∧
+                              SmallCover.Draft.Scheme.report F E B q K' s (R s)
+                                (SmallCover.Draft.Scheme.disco (SmallCover.Draft.Logic.polyXY P) (1 + δ))
+                                (SmallCover.Draft.Logic.polyXY P)
+                                (SmallCover.Draft.Scheme.readBox (SmallCover.Draft.Logic.polyXY P) z s)
+                                (fun x => SmallCover.Draft.Scheme.boxes (SmallCover.Draft.Logic.polyXY P)) η
+structure SmallCover.Draft.Panels.Connectivity : Type
+number of parameters: 0
+fields:
+  SmallCover.Draft.Panels.Connectivity.degree : ℕ
+  SmallCover.Draft.Panels.Connectivity.regs : ℕ
+  SmallCover.Draft.Panels.Connectivity.test : {m : ℕ} → (Fin m → Fin m → Bool) → Fin m → Fin m → Bool
+  SmallCover.Draft.Panels.Connectivity.queries : {m : ℕ} → (Fin m → Fin m → Bool) → Fin m → Fin m → ℕ
+  SmallCover.Draft.Panels.Connectivity.scratch : {m : ℕ} → (Fin m → Fin m → Bool) → Fin m → Fin m → ℕ
+  SmallCover.Draft.Panels.Connectivity.bound : ∀ {m : ℕ} (f : Fin m → Fin m → Bool) (i j : Fin m),
+      self.queries f i j ≤ (m + 2) ^ self.degree ∧ self.scratch f i j ≤ self.regs
+  SmallCover.Draft.Panels.Connectivity.answer : ∀ {m : ℕ} (f : Fin m → Fin m → Bool) (i j : Fin m),
+      self.test f i j = true ↔ Relation.EqvGen (fun u v => f u v = true) i j
+constructor:
+  SmallCover.Draft.Panels.Connectivity.mk (degree regs : ℕ)
+    (test : {m : ℕ} → (Fin m → Fin m → Bool) → Fin m → Fin m → Bool)
+    (queries scratch : {m : ℕ} → (Fin m → Fin m → Bool) → Fin m → Fin m → ℕ)
+    (bound :
+      ∀ {m : ℕ} (f : Fin m → Fin m → Bool) (i j : Fin m), queries f i j ≤ (m + 2) ^ degree ∧ scratch f i j ≤ regs)
+    (answer :
+      ∀ {m : ℕ} (f : Fin m → Fin m → Bool) (i j : Fin m),
+        test f i j = true ↔ Relation.EqvGen (fun u v => f u v = true) i j) :
+    SmallCover.Draft.Panels.Connectivity
+def SmallCover.Draft.Panels.View.Representation : {J : Type} →
+  [inst : Fintype J] →
+    SmallCover.Draft.Panels.View J → SmallCover.Draft.Panels.Connectivity → Set SmallCover.Draft.Stars.Space → Prop :=
+fun {J} [Fintype J] V C U =>
+  SmallCover.Draft.Grid.Atoms U V.address V.patch ∧
+    (∀ (a : SmallCover.Draft.Grid.Coord), Function.Bijective ((V.voxel a).decode C)) ∧
+      ∀ (a c : SmallCover.Draft.Grid.Coord) (r : V.Label C a) (s : V.Label C c),
+        (∀ (x : SmallCover.Draft.Stars.Space),
+            V.incident C r s (SmallCover.Draft.Stars.Fans.key (V.pair a c).tab.D x) ↔
+              SmallCover.Draft.Grid.across a c x ∧
+                x ∈ U ∧ x ∈ closure (V.patch (V.atom C r)) ∧ x ∈ closure (V.patch (V.atom C s))) ∧
+          (V.adjacent C r s ↔ SmallCover.Draft.Grid.faceEdge U V.address V.patch (V.atom C r) (V.atom C s))
+def SmallCover.Draft.Panels.Scratch.peak : SmallCover.Draft.Panels.Connectivity → ℕ → ℕ :=
+fun C n => 9 * SmallCover.Draft.Panels.Scratch.frame (SmallCover.Draft.Panels.Scratch.rows n) + C.regs
+def SmallCover.Draft.Panels.Scratch.work : SmallCover.Draft.Panels.Connectivity → ℕ → ℕ :=
+fun C n =>
+  let r := SmallCover.Draft.Panels.Scratch.rows n;
+  7 * (SmallCover.Draft.Panels.Scratch.slots r + 1) ^ 3 *
+    (4 * SmallCover.Draft.Panels.Scratch.wall C r + 4 * SmallCover.Draft.Panels.Scratch.adjacency r + 1)
+def SmallCover.Draft.Material.Poly : {d : ℕ} → Set (SmallCover.Draft.Grid.Pt d) → Prop :=
+fun {d} X => ∃ J x f b, SmallCover.Cellwise (SmallCover.affineCell f b) X
+def SmallCover.Draft.Material.Piece : {d : ℕ} →
+  Set (SmallCover.Draft.Grid.Pt d) → ℝ → Set (SmallCover.Draft.Grid.Pt d) → Prop :=
+fun {d} X l A =>
+  ∃ u U,
+    IsOpen U ∧
+      IsConnected U ∧
+        SmallCover.Draft.Material.Poly U ∧ U ⊆ interior X ∧ A ⊆ SmallCover.Draft.Grid.box u l ∧ A = closure U
+def SmallCover.Draft.Material.Group : {d : ℕ} →
+  Set (SmallCover.Draft.Grid.Pt d) → ℝ → Set (SmallCover.Draft.Grid.Pt d) → Prop :=
+fun {d} X l A =>
+  (∃ u, A ⊆ SmallCover.Draft.Grid.box u l) ∧
+    ∃ I, I.Nonempty ∧ (∀ B ∈ I, SmallCover.Draft.Material.Piece X l B) ∧ A = SmallCover.Draft.Grid.covered I
+def SmallCover.Draft.Material.GridOutput : {J : Type} →
+  [inst : Fintype J] →
+    {b : ℕ} → SmallCover.Draft.Panels.View J → 0 < b → Set SmallCover.Draft.Stars.Space → ℝ → ℕ → Prop :=
+fun {J} [Fintype J] {b} V p P ε K =>
+  let f := SmallCover.Draft.Scheme.zoom 0 p;
+  let Y := ⇑f '' P;
+  let n := Fintype.card J;
+  ∃ _inst,
+    ∃ (G : SmallCover.Draft.Grid.Atoms (interior Y) V.address V.patch),
+      let s := SmallCover.Draft.Clip.Cursor.sortedBlocks (SmallCover.Draft.Grid.activeBlocks b V.address);
+      let L := SmallCover.Draft.Clip.Cursor.arrivals G p s.card;
+      let job := fun j => ⇑f.symm '' j.2;
+      (∀ (z : SmallCover.Draft.Grid.Coord) (j : SmallCover.Draft.Grid.Key3),
+          j ∈ SmallCover.Draft.Clip.Position.lookupVoxel G p z ↔
+            j ∈ L.toFinset ∧ (interior (job j) ∩ ⇑f.symm '' SmallCover.Draft.Grid.win 0 z).Nonempty) ∧
+        (∀ (u : SmallCover.Draft.Grid.Block),
+            SmallCover.Draft.Panels.View.words n *
+                SmallCover.Draft.Grid.sortCost (V.arrays (SmallCover.Draft.Clip.neighborhood b u) b) ≤
+              SmallCover.Draft.Panels.View.visitCost n b) ∧
+          (∀ i ≤ s.card,
+              V.nextBlock b (SmallCover.Draft.Clip.Cursor.before s i) = SmallCover.Draft.Clip.Cursor.atRank s i) ∧
+            L.Nodup ∧
+              SmallCover.Draft.Grid.deadline s.card L.length = s.card ∧
+                (∀ (i : Fin L.length),
+                    let r := SmallCover.Draft.Grid.deadline s.card (↑i + 1);
+                    (∃ (w : ↑i < (SmallCover.Draft.Clip.Cursor.arrivals G p r).length),
+                        (SmallCover.Draft.Clip.Cursor.arrivals G p r)[↑i] = L[↑i]) ∧
+                      (r + 1 - SmallCover.Draft.Grid.deadline s.card ↑i) * SmallCover.Draft.Panels.View.visitCost n b +
+                          SmallCover.Draft.Panels.View.words n ≤
+                        SmallCover.Draft.Panels.View.releaseCost n b) ∧
+                  s.card ≤ 8 * K ∧
+                    SmallCover.Draft.Panels.View.total n b s.card L.length ≤
+                        K * SmallCover.Draft.Panels.View.releaseCost n b ∧
+                      L.length ≤ (b + 1) ^ 3 * K ∧
+                        (∀ j ∈ L, SmallCover.Draft.Material.Piece P (1 + ε) (job j)) ∧
+                          ⋃ j ∈ L.toFinset, job j = P ∧
+                            (∀ j ∈ L, ∃! v, V.readJob b v = j) ∧
+                              ∀ (v : V.Job b),
+                                SmallCover.Draft.Stars.Complex3.MeshOf (V.render b v) (V.readJob b v).2 ∧
+                                  (V.render b v).length ≤ SmallCover.Draft.Panels.View.cap n ^ 3
+def SmallCover.Draft.Material.DiscoOutput : SmallCover.Draft.Lattice.Counter → Prop :=
+fun F =>
+  ∃ d,
+    ∀ {n B : ℕ} {E : Fin n → SmallCover.Draft.Ray.Edge} {P : Set SmallCover.Draft.Plane} {η δ : ℝ},
+      SmallCover.Draft.Ray.Boundary E P →
+        SmallCover.Draft.Reuse.proper E →
+          IsCompact P →
+            SmallCover.Draft.Ray.EdgeIncidence E →
+              SmallCover.Draft.Ray.EdgeHeight E B →
+                0 < η →
+                  η ≤ 1 →
+                    0 < δ →
+                      δ ≤ 1 →
+                        let M := SmallCover.Draft.Scheme.spanTiles η;
+                        let q := SmallCover.Draft.Scheme.density δ;
+                        let K' := (M * q + q) ^ 2;
+                        let R := fun s => SmallCover.Draft.Scheme.sweepRecords F E B q s;
+                        ∃ (m : 0 < M) (z : 0 < q),
+                          let s := SmallCover.Draft.Scheme.purchase m (SmallCover.Draft.Scheme.score F E B q R);
+                          ↑M * ↑q ^ 2 ≤ 36 / (η * δ ^ 2) ∧
+                            SmallCover.Draft.Scheme.costAll F E B q K' (SmallCover.Draft.Scheme.sweepBill F E B q) +
+                                  SmallCover.Draft.Scheme.perJob F (SmallCover.Draft.Reuse.linesSize n M q) (B + M + 2)
+                                    (SmallCover.Draft.Reuse.eventWidth B M q) ≤
+                                SmallCover.Draft.Scheme.dsTime d n B M q ∧
+                              SmallCover.Draft.Scheme.report F E B q K' s (R s)
+                                (SmallCover.Draft.Material.Group (SmallCover.Draft.Logic.polyXY P) (1 + δ))
+                                (SmallCover.Draft.Logic.polyXY P)
+                                (SmallCover.Draft.Scheme.readBox (SmallCover.Draft.Logic.polyXY P) z s)
+                                (fun x => SmallCover.Draft.Scheme.boxes (SmallCover.Draft.Logic.polyXY P)) η
+def SmallCover.Draft.Material.ConnectedOutput : SmallCover.Draft.Lattice.Counter →
+  SmallCover.Draft.Logic.Stretch.FixedClass → ℕ → Prop :=
+fun F Fo C =>
+  let mc := Fo.checker;
+  ∃ d,
+    Computable₂ (SmallCover.Draft.Scheme.Citations.scFactor Fo C d) ∧
+      ∀ {n B : ℕ} {E : Fin n → SmallCover.Draft.Ray.Edge} {P : Set SmallCover.Draft.Plane} {η δ : ℝ}
+        (h : SmallCover.Draft.Ray.Boundary E P) (pr : SmallCover.Draft.Reuse.proper E) (co : IsCompact P)
+        (inc : SmallCover.Draft.Ray.EdgeIncidence E),
+        SmallCover.Draft.Ray.EdgeHeight E B →
+          0 < η →
+            η ≤ 1 →
+              0 < δ →
+                δ ≤ 1 →
+                  SmallCover.Draft.Scheme.Citations.Polygon (SmallCover.Draft.Logic.polyXY P) →
+                    let M := SmallCover.Draft.Scheme.spanTiles η;
+                    let q := SmallCover.Draft.Scheme.density δ;
+                    let b := ⌈↑C / (η / 4) ^ 2⌉₊;
+                    let O := SmallCover.Draft.OverlayProof.verified SmallCover.Draft.Scheme.Citations.Polygon;
+                    let inp := ⋯;
+                    let cap := SmallCover.Draft.Scheme.maxRows O n B M q;
+                    let time := SmallCover.Draft.Scheme.localCap O mc n B M q b;
+                    ∃ (hp :
+                      ∀ (a : SmallCover.Draft.Ray.Origin),
+                        SmallCover.Draft.Scheme.Citations.Polygon (SmallCover.Draft.Logic.tileXY a q P))
+                      (m : 0 < M) (z : 0 < q),
+                      ∃ R,
+                        let s := SmallCover.Draft.Scheme.purchase m (SmallCover.Draft.Scheme.score F E B q R);
+                        (∀ (w : SmallCover.Draft.Planar.Shift M),
+                            SmallCover.Draft.Scheme.generated F O mc B w (η / 4) (↑C) h inp z hp (R w)) ∧
+                          (SmallCover.Draft.Scheme.costAll F E B q cap fun x x => time) +
+                                SmallCover.Draft.Scheme.perJob F (SmallCover.Draft.Reuse.linesSize n M q) (B + M + 2)
+                                  (SmallCover.Draft.Reuse.eventWidth B M q) ≤
+                              SmallCover.Draft.Scheme.Citations.scFactor Fo C d (SmallCover.Draft.Scheme.density η) q *
+                                (n + B + 1) ^ d ∧
+                            SmallCover.Draft.Scheme.report F E B q cap s (R s)
+                              (SmallCover.Draft.Material.Piece (SmallCover.Draft.Logic.polyXY P) (1 + δ))
+                              (SmallCover.Draft.Logic.polyXY P)
+                              (SmallCover.Draft.Scheme.readPart z s (SmallCover.Draft.Scheme.decodeJob E P B q s))
+                              (fun x => SmallCover.Draft.Scheme.joined (SmallCover.Draft.Logic.polyXY P)) η

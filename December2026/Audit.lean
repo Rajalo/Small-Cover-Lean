@@ -1,0 +1,439 @@
+import SmallCover
+import Lean.Util.CollectAxioms
+
+/-!
+Check transitive axiom dependencies of every kernel-safe declaration in the
+SmallCover namespace, including all theorems and their dependencies. Compiler
+implementation artifacts marked unsafe are not logical declarations. Only
+Lean's usual foundational axioms are allowed.
+-/
+
+open Lean Elab Command in
+run_cmd do
+  let env ← getEnv
+  let allowed : Array Name := #[``propext, ``Classical.choice, ``Quot.sound]
+  let roots := env.constants.toList.filterMap fun (name, info) =>
+    if (`SmallCover).isPrefixOf name && !info.isUnsafe then some name else none
+  if roots.isEmpty then
+    throwError "No SmallCover declarations found"
+  -- Share Lean's visited set across roots. This is the same transitive
+  -- collection as collectAxioms, without retraversing common dependencies.
+  let traverse : CollectAxioms.M Unit := roots.forM CollectAxioms.collect
+  let (_, result) := (traverse.run env).run {}
+  for ax in result.axioms do
+    unless allowed.contains ax do
+      throwError "Unexpected axiom {ax} in transitive SmallCover dependencies"
+  logInfo m!"Axiom audit passed for {roots.length} kernel-safe SmallCover declarations."
+
+#print axioms SmallCover.Draft.open_box_iff
+#print axioms SmallCover.global_encoded_cover_of_regular_pieces
+#print axioms SmallCover.global_integer_sign_cover
+#print axioms SmallCover.codeSamplingRun_bounded_history
+#print axioms SmallCover.codeVerifier_expected_trials
+#print axioms SmallCover.weighted_net_failure_le_half
+#print axioms SmallCover.Draft.Stars.lattice_avoid
+#print axioms SmallCover.Draft.Stars.trace
+#print axioms SmallCover.Draft.Stars.single_class
+#print axioms SmallCover.Draft.Stars.star
+#print axioms SmallCover.Draft.Stars.extract
+#print axioms SmallCover.Draft.Stars.assembly
+#print axioms SmallCover.Draft.Stars.replicated_gap
+#print axioms SmallCover.Draft.Grid.placement_count
+#print axioms SmallCover.Draft.Grid.fast3
+#print axioms SmallCover.Draft.Grid.generic_shift
+#print axioms SmallCover.Draft.Grid.radius
+#print axioms SmallCover.Draft.Gadgets.controls
+#print axioms SmallCover.Draft.Gadgets.pair_test
+#print axioms SmallCover.Draft.trim
+#print axioms SmallCover.Draft.transfer
+#print axioms SmallCover.Draft.restore
+#print axioms SmallCover.Draft.cut_iff
+#print axioms SmallCover.Draft.disco_transfer
+#print axioms SmallCover.Draft.exact_side_decision
+#print axioms SmallCover.Draft.Sweep.sweep
+#print axioms SmallCover.Draft.Planar.local_sweep
+#print axioms SmallCover.Draft.Planar.local_budget
+#print axioms SmallCover.Draft.Planar.state_bound
+#print axioms SmallCover.Draft.Density.minor_density
+#print axioms SmallCover.Draft.Exchange.approximate
+#print axioms SmallCover.Draft.Planar.global_shift
+#print axioms SmallCover.Draft.Exchange.reuse
+#print axioms SmallCover.Draft.Glue.components
+#print axioms SmallCover.Draft.Grid.atom_count
+#print axioms SmallCover.Draft.Grid.atom_charge
+#print axioms SmallCover.Draft.Grid.voxel_count
+
+#print axioms SmallCover.Draft.Mesh.anchoring
+#print axioms SmallCover.Draft.Mesh.at_corner
+#print axioms SmallCover.Draft.Mesh.rise_iff
+#print axioms SmallCover.Draft.Mesh.fall_iff
+#print axioms SmallCover.Draft.Mesh.loop_sound
+#print axioms SmallCover.Draft.Mesh.routed_offsets
+#print axioms SmallCover.Draft.Mesh.read_sound
+#print axioms SmallCover.Draft.Mesh.tester_sound
+#print axioms SmallCover.Draft.Mesh.grid_col
+#print axioms SmallCover.Draft.Mesh.grid_row
+#print axioms SmallCover.Draft.Mesh.grid_patch
+#print axioms SmallCover.Draft.Mesh.budget
+#print axioms SmallCover.Draft.Mesh.coloring
+#print axioms SmallCover.Draft.Mesh.finite_points
+#print axioms SmallCover.Draft.Mesh.point_equivalence
+#print axioms SmallCover.Draft.Mesh.point_budget
+#print axioms SmallCover.Draft.Mesh.open_hole
+#print axioms SmallCover.Draft.Mesh.realized_testers
+#print axioms SmallCover.Draft.Mesh.thick_tiles
+#print axioms SmallCover.Draft.Mesh.extension_sound
+#print axioms SmallCover.Draft.Mesh.thick_properties
+#print axioms SmallCover.Draft.Mesh.connected_interior
+#print axioms SmallCover.Draft.Mesh.expand_plan
+#print axioms SmallCover.Draft.Mesh.polygon_transfer
+#print axioms SmallCover.Draft.Mesh.disjoint_slits
+#print axioms SmallCover.Draft.Mesh.reaches_exterior
+#print axioms SmallCover.Draft.Mesh.skeleton_connected
+#print axioms SmallCover.Draft.Mesh.glued_connected
+#print axioms SmallCover.Draft.Mesh.share_fits
+#print axioms SmallCover.Draft.Mesh.branch_plan
+#print axioms SmallCover.Draft.Mesh.faces_layout
+#print axioms SmallCover.Draft.Mesh.faces_equivalence
+#print axioms SmallCover.Draft.Mesh.faces_slits
+#print axioms SmallCover.Draft.Mesh.Net.assemble
+#print axioms SmallCover.Draft.Mesh.strand_net
+#print axioms SmallCover.Draft.Mesh.frame_net
+#print axioms SmallCover.Draft.Mesh.crossing_net
+#print axioms SmallCover.Draft.Mesh.network_net
+#print axioms SmallCover.Draft.Mesh.complex
+#print axioms SmallCover.Draft.Mesh.network_plan
+#print axioms SmallCover.Draft.Mesh.network_equivalence
+#print axioms SmallCover.Draft.Mesh.polygon_charts
+#print axioms SmallCover.Draft.Mesh.normalized_mesh
+#print axioms SmallCover.Draft.Mesh.thickened_reduction
+#print axioms SmallCover.Draft.Mesh.cover_iff_clique
+#print axioms SmallCover.Draft.Mesh.finite_reduction
+#print axioms SmallCover.Draft.Mesh.executable_reduction
+#print axioms SmallCover.Draft.Mesh.emitted_size
+#print axioms SmallCover.Draft.Mesh.emitted_coordinates
+#print axioms SmallCover.Draft.Mesh.scale_limit
+#print axioms SmallCover.Draft.Mesh.allocate_boxes
+#print axioms SmallCover.Draft.Mesh.cut_equivalence
+#print axioms SmallCover.Draft.Mesh.oracle_decides
+#print axioms SmallCover.Draft.Mesh.cut_count_decides
+#print axioms SmallCover.Draft.Mesh.geometric_diameter
+#print axioms SmallCover.Draft.Mesh.cut_diameter
+#print axioms SmallCover.Draft.Mesh.compiler_diameter
+#print axioms SmallCover.Draft.Mesh.Frame.frame_cut
+#print axioms SmallCover.Draft.Mesh.Frame.physical_cut
+#print axioms SmallCover.Draft.Mesh.Frame.three_required
+#print axioms SmallCover.Draft.Mesh.Frame.frame_obstruction
+#print axioms SmallCover.Draft.Grid.bypass_corner
+#print axioms SmallCover.Draft.Grid.face_components
+#print axioms SmallCover.Draft.Grid.original_edges
+#print axioms SmallCover.Draft.Grid.window_paths
+#print axioms SmallCover.Draft.Grid.window_candidates
+#print axioms SmallCover.Draft.Grid.candidate_incidence
+#print axioms SmallCover.Draft.Grid.patch_atom
+#print axioms SmallCover.Draft.Grid.patch_edge
+#print axioms SmallCover.Draft.Exchange.supported_swap
+#print axioms SmallCover.Draft.Exchange.boundary_estimate
+#print axioms SmallCover.Draft.Exchange.division_exchange
+#print axioms SmallCover.Draft.Exchange.support_exchange
+#print axioms SmallCover.Draft.Exchange.support_solution
+#print axioms SmallCover.Draft.Obstruction.no_gain
+#print axioms SmallCover.Draft.Obstruction.frequency_two
+#print axioms SmallCover.Draft.Obstruction.full_bipartite
+#print axioms SmallCover.Draft.Obstruction.unbounded_density
+#print axioms SmallCover.Draft.Obstruction.extended_support
+#print axioms SmallCover.Draft.Density.Walk.volume
+#print axioms SmallCover.Draft.Density.Walk.follow
+#print axioms SmallCover.Draft.Density.witness_bridge
+#print axioms SmallCover.Draft.Density.Shallow.zone_disjoint
+#print axioms SmallCover.Draft.Density.Shallow.no_third
+#print axioms SmallCover.Draft.Density.Shallow.other_count
+#print axioms SmallCover.Draft.Density.routed_count
+#print axioms SmallCover.Draft.Density.support_minor_bound
+#print axioms SmallCover.Draft.Mesh.Bars.reconnect
+#print axioms SmallCover.Draft.Mesh.Bars.bridge_frontier
+#print axioms SmallCover.Draft.Mesh.Bars.inner_member
+#print axioms SmallCover.Draft.Mesh.Bars.cut_side
+#print axioms SmallCover.Draft.Mesh.Bars.bridge_shape
+#print axioms SmallCover.Draft.Mesh.Bars.grow_branch
+#print axioms SmallCover.Draft.Mesh.Bars.bars_exist
+#print axioms SmallCover.Draft.Mesh.Bars.link_junction
+#print axioms SmallCover.Draft.Mesh.Bars.only_pair
+#print axioms SmallCover.Draft.Mesh.Bars.choose_crossing
+#print axioms SmallCover.Draft.Mesh.Bars.extend_tree
+#print axioms SmallCover.Draft.Mesh.Bars.spanning
+#print axioms SmallCover.Draft.Mesh.Bars.right_half
+#print axioms SmallCover.Draft.Mesh.Bars.bar_restore
+#print axioms SmallCover.Draft.Mesh.Bars.single_cycle
+#print axioms SmallCover.Draft.Mesh.Bars.all_budgets
+#print axioms SmallCover.Draft.Mesh.Bars.simplify_polygon
+#print axioms SmallCover.Draft.Mesh.Bars.normalize_split
+#print axioms SmallCover.Draft.Mesh.Bars.strips_correct
+#print axioms SmallCover.Draft.Mesh.Bars.attach_correct
+#print axioms SmallCover.Draft.Mesh.Bars.build_tree
+#print axioms SmallCover.Draft.Mesh.Bars.simplify_correct
+#print axioms SmallCover.Draft.Mesh.Bars.graph_suitable
+#print axioms SmallCover.Draft.Mesh.Bars.simple_reduction
+#print axioms SmallCover.Draft.Mesh.Bars.simple_diameter
+#print axioms SmallCover.Draft.Mesh.Bars.simple_oracle
+#print axioms SmallCover.Draft.Mesh.Bars.simple_size
+#print axioms SmallCover.Draft.Mesh.Bars.simple_coordinates
+#print axioms SmallCover.Draft.Mesh.Bars.simple_scale_limit
+#print axioms SmallCover.Draft.Mesh.Bars.ring_optimum
+#print axioms SmallCover.Draft.Mesh.Surgery.Cuts.filled_connected
+#print axioms SmallCover.Draft.Mesh.Surgery.Cuts.uniform
+#print axioms SmallCover.Draft.Mesh.Surgery.Cuts.connected
+#print axioms SmallCover.Draft.Mesh.Surgery.vertical_input
+#print axioms SmallCover.Draft.Mesh.Surgery.first_hit
+#print axioms SmallCover.Draft.Mesh.Surgery.Cycles.top_link
+#print axioms SmallCover.Draft.Mesh.Surgery.Cycles.banks
+#print axioms SmallCover.Draft.Mesh.Surgery.Cycles.lower_loss
+#print axioms SmallCover.Draft.Mesh.Surgery.Cycles.one_boundary
+#print axioms SmallCover.Draft.Mesh.Surgery.Cycles.cut_orthogonal
+#print axioms SmallCover.Draft.Mesh.Surgery.Cycles.four_per_hole
+#print axioms SmallCover.Draft.Mesh.Surgery.nearby_sector
+#print axioms SmallCover.Draft.Mesh.Surgery.connected_inside
+#print axioms SmallCover.Draft.Mesh.Surgery.Cycles.pieces
+#print axioms SmallCover.Draft.Mesh.Surgery.Cycles.opening
+#print axioms SmallCover.Draft.Mesh.Surgery.Cycles.exact_budget
+#print axioms SmallCover.Draft.Mesh.Surgery.roof_bar
+#print axioms SmallCover.Draft.Mesh.Surgery.marked_channels
+#print axioms SmallCover.Draft.Mesh.Surgery.column_filter
+#print axioms SmallCover.Draft.Mesh.Surgery.free_columns
+#print axioms SmallCover.Draft.Mesh.Surgery.Ready.scanned
+#print axioms SmallCover.Draft.Mesh.Surgery.Ready.drawn
+#print axioms SmallCover.Draft.Mesh.Surgery.opening_size
+#print axioms SmallCover.Draft.Mesh.Surgery.hit_correct
+#print axioms SmallCover.Draft.Mesh.Surgery.open_correct
+#print axioms SmallCover.Draft.Mesh.Surgery.marked_reduction
+#print axioms SmallCover.Draft.Mesh.Surgery.Demo.demo_optimum
+
+-- Triangular front end, quantitative tubes, voxel processing and local solvers.
+#print axioms SmallCover.Draft.Events.mesh_global
+#print axioms SmallCover.Draft.Events.mesh_minimum
+#print axioms SmallCover.Draft.Events.mesh_occupied
+#print axioms SmallCover.Draft.Events.event_components
+#print axioms SmallCover.Draft.Trials.update_certificate
+#print axioms SmallCover.Draft.Trials.fair_ticket
+#print axioms SmallCover.Draft.Stars.constructed_gap
+#print axioms SmallCover.Draft.Stars.width_den_bound
+#print axioms SmallCover.Draft.Stars.hull_vertices
+#print axioms SmallCover.Draft.Grid.rational_mesh_shift
+#print axioms SmallCover.Draft.Clip.Collars.shell_atoms
+#print axioms SmallCover.Draft.Clip.Collars.outer_projection
+#print axioms SmallCover.Draft.Grid.Atoms.selected_cover
+#print axioms SmallCover.Draft.Grid.Atoms.schedule_solution
+#print axioms SmallCover.Draft.Grid.halo_work
+#print axioms SmallCover.Draft.Planar.exact_cost
+#print axioms SmallCover.Draft.Exchange.district_support
+#print axioms SmallCover.Draft.Density.planar_density
+#print axioms SmallCover.Draft.Logic.solver
+#print axioms SmallCover.Draft.Reuse.Template.price_exact
+#print axioms SmallCover.Draft.Stars.strict_embedding
+#print axioms SmallCover.Draft.Stars.vertices_distinct
+#print axioms SmallCover.Draft.Stars.printed_hull
+#print axioms SmallCover.Draft.Stars.printed_limit
+#print axioms SmallCover.Draft.Stars.strict_joint
+#print axioms SmallCover.Draft.Grid.Atoms.stream_exact
+#print axioms SmallCover.Draft.Clip.Collars.shell_stream
+
+#print axioms SmallCover.Draft.Ray.spatial_listing
+#print axioms SmallCover.Draft.History.draw_law
+#print axioms SmallCover.Draft.History.charged_history
+#print axioms SmallCover.Draft.Stars.tube_boundary
+#print axioms SmallCover.Draft.Stars.tube_geometry
+#print axioms SmallCover.Draft.Stars.tube_budget
+#print axioms SmallCover.Draft.Clip.reconstructed
+#print axioms SmallCover.Draft.Clip.edges_iff
+#print axioms SmallCover.Draft.Clip.assemble_windows
+#print axioms SmallCover.Draft.Clip.assemble_halo
+#print axioms SmallCover.Draft.Clip.Position.all_planes
+#print axioms SmallCover.Draft.Clip.Position.Marked.section_eq
+#print axioms SmallCover.Draft.Clip.Position.clip_and_copy
+#print axioms SmallCover.Draft.Clip.Position.shifted_listing
+#print axioms SmallCover.Draft.Planar.tile_optimal
+#print axioms SmallCover.Draft.Planar.tile_exponent
+#print axioms SmallCover.Draft.Logic.connected_local
+#print axioms SmallCover.Draft.Reuse.shift_connected
+#print axioms SmallCover.Draft.Reuse.shift_sweep
+#print axioms SmallCover.Draft.Reuse.token_valid
+#print axioms SmallCover.Draft.Reuse.table_replay
+#print axioms SmallCover.Draft.Reuse.solution_table
+
+-- Embedded input, the spatial sign table and costs including initialization.
+#print axioms SmallCover.Draft.Ray.parity_rule
+#print axioms SmallCover.Draft.Ray.polygon_parity
+#print axioms SmallCover.Draft.Ray.vertical_parity
+#print axioms SmallCover.Draft.Ray.embedded_scan
+#print axioms SmallCover.Draft.MeshInput.table_exact
+#print axioms SmallCover.Draft.MeshInput.budget
+#print axioms SmallCover.Draft.MeshInput.overall_degree
+#print axioms SmallCover.Draft.MeshInput.from_triangles
+#print axioms SmallCover.Draft.MeshInput.triangle_law
+#print axioms SmallCover.Draft.Clip.Position.physical_grid
+
+-- Planar assemblies and the instantiated rational overlay.
+#print axioms SmallCover.Draft.Scheme.embedded_sweep
+#print axioms SmallCover.Draft.OverlayProof.diagram
+#print axioms SmallCover.Draft.OverlayProof.verified
+#print axioms SmallCover.Draft.Logic.embedded_local
+#print axioms SmallCover.Draft.Reuse.embedded_table
+#print axioms SmallCover.Draft.Scheme.write_shift
+#print axioms SmallCover.Draft.Scheme.buy
+#print axioms SmallCover.Draft.Scheme.disco_eptas
+#print axioms SmallCover.Draft.Scheme.connected_eptas
+
+-- Face connectivity and recovery of cap records.
+#print axioms SmallCover.Draft.Stars.Complex3.detour
+#print axioms SmallCover.Draft.Stars.Complex3.star_of_faces
+#print axioms SmallCover.Draft.Stars.conforming_tubes
+#print axioms SmallCover.Draft.Clip.Position.direction_of_shape
+#print axioms SmallCover.Draft.Clip.Position.PairOutput.marked
+#print axioms SmallCover.Draft.Clip.Position.Splitter.price
+#print axioms SmallCover.Draft.Clip.Position.split_and_copy
+#print axioms SmallCover.Draft.Clip.Position.grid_listing
+
+-- General case with one halfspace operation and no common triangulation.
+#print axioms SmallCover.Draft.Clip.Position.extends_across
+#print axioms SmallCover.Draft.Clip.Position.closed_section
+#print axioms SmallCover.Draft.Clip.Position.cluster_max
+#print axioms SmallCover.Draft.Clip.Position.same_key
+#print axioms SmallCover.Draft.Clip.Position.has_match
+#print axioms SmallCover.Draft.Clip.Position.Halves.patch_union
+#print axioms SmallCover.Draft.Clip.Position.Halves.patch_shell
+#print axioms SmallCover.Draft.Clip.Position.incidence_count
+#print axioms SmallCover.Draft.Clip.Position.HalfClip.both
+#print axioms SmallCover.Draft.Clip.Position.half_clip_and_copy
+#print axioms SmallCover.Draft.Clip.Position.independent_listing
+
+#print axioms SmallCover.Draft.Scheme.representatives
+#print axioms SmallCover.Draft.Scheme.represent
+#print axioms SmallCover.Draft.Scheme.support
+#print axioms SmallCover.Draft.Scheme.cited
+
+#print axioms SmallCover.Draft.Stars.Fans.marked.rim
+#print axioms SmallCover.Draft.Stars.Fans.triangular
+#print axioms SmallCover.Draft.Stars.Fans.final_level
+#print axioms SmallCover.Draft.Stars.Fans.exit
+#print axioms SmallCover.Draft.Stars.Fans.Path.unique
+#print axioms SmallCover.Draft.Stars.Fans.common
+#print axioms SmallCover.Draft.Stars.Fans.proper
+#print axioms SmallCover.Draft.Stars.Fans.generic_point
+#print axioms SmallCover.Draft.Stars.Fans.dense_rim
+#print axioms SmallCover.Draft.Stars.Fans.mesh
+#print axioms SmallCover.Draft.Stars.Fans.sample_correct
+#print axioms SmallCover.Draft.Stars.Fans.output_mesh
+#print axioms SmallCover.Draft.Stars.Fans.project_iff
+#print axioms SmallCover.Draft.Stars.Fans.box_iff
+#print axioms SmallCover.Draft.Stars.Fans.union_exact
+#print axioms SmallCover.Draft.Stars.Fans.uniform
+#print axioms SmallCover.Draft.Stars.Fans.thickening
+#print axioms SmallCover.Draft.Stars.Transfer.copy_up
+#print axioms SmallCover.Draft.Stars.Transfer.copy_down
+#print axioms SmallCover.Draft.Stars.Transfer.same_budget
+#print axioms SmallCover.Draft.Stars.Transfer.valid_colors
+#print axioms SmallCover.Draft.Stars.Transfer.valid
+#print axioms SmallCover.Draft.Stars.Transfer.both
+#print axioms SmallCover.Draft.Stars.Transfer.value_transfer
+#print axioms SmallCover.Draft.Stars.Transfer.polyTime
+#print axioms SmallCover.Draft.Stars.Transfer.below_threshold
+#print axioms SmallCover.Draft.Scheme.Citations.unit_convert
+#print axioms SmallCover.Draft.Scheme.Citations.pattern
+#print axioms SmallCover.Draft.Scheme.Citations.represent_unit
+#print axioms SmallCover.Draft.Scheme.Citations.weaker
+#print axioms SmallCover.Draft.Scheme.Citations.squares
+#print axioms SmallCover.Draft.Scheme.Citations.finite
+#print axioms SmallCover.Draft.Scheme.Citations.papers
+#print axioms SmallCover.Draft.Scheme.Citations.local_support
+#print axioms SmallCover.Draft.Scheme.Citations.connected
+#print axioms SmallCover.Draft.Scheme.Citations.uniform
+#print axioms SmallCover.Draft.Lattice.boxed
+#print axioms SmallCover.Draft.Lattice.representation
+#print axioms SmallCover.Draft.Lattice.Barvinok.exactCount
+#print axioms SmallCover.Draft.Clip.Position.Raw.regroup
+#print axioms SmallCover.Draft.Clip.Position.Raw.linear
+#print axioms SmallCover.Draft.Clip.Position.Raw.volume
+#print axioms SmallCover.Draft.Clip.Position.Raw.correct
+#print axioms SmallCover.Draft.Clip.Position.Raw.traversal
+#print axioms SmallCover.Draft.Clip.Position.Raw.exact_closure
+#print axioms SmallCover.Draft.Clip.Position.Raw.boundary
+#print axioms SmallCover.Draft.Clip.Position.Raw.active
+#print axioms SmallCover.Draft.Clip.Position.Raw.Routine.process_spec
+#print axioms SmallCover.Draft.Clip.Position.Raw.Routine.cost
+#print axioms SmallCover.Draft.Clip.Position.Raw.transform
+#print axioms SmallCover.Draft.Clip.Position.Raw.listing
+#print axioms SmallCover.Draft.Clip.Position.Raw.product
+#print axioms SmallCover.Draft.Clip.Position.Raw.normal_of_solid
+#print axioms SmallCover.Draft.Clip.Position.Raw.cap_closure
+#print axioms SmallCover.Draft.Clip.Position.Raw.clip_solid
+#print axioms SmallCover.Draft.Clip.Position.Raw.constructed
+#print axioms SmallCover.Draft.Clip.Position.Raw.physical
+#print axioms SmallCover.Draft.Logic.Stretch.separation
+#print axioms SmallCover.Draft.Logic.Stretch.Model.small
+#print axioms SmallCover.Draft.Logic.Stretch.projected
+#print axioms SmallCover.Draft.Logic.Stretch.Model.direct
+#print axioms SmallCover.Draft.Logic.Stretch.effective
+#print axioms SmallCover.Draft.Logic.Stretch.sparse
+#print axioms SmallCover.Draft.Logic.Stretch.incident_iff
+#print axioms SmallCover.Draft.Logic.Stretch.translated
+#print axioms SmallCover.Draft.Logic.Stretch.universe_size
+#print axioms SmallCover.Draft.Logic.Stretch.FixedClass.recursive
+#print axioms SmallCover.Draft.Logic.Stretch.FixedClass.total
+#print axioms SmallCover.Draft.Logic.Stretch.FixedClass.sound
+#print axioms SmallCover.Draft.Logic.Stretch.FixedClass.parameter
+
+#print axioms SmallCover.Draft.Vegas.section_two
+#print axioms SmallCover.Draft.Vegas.active_price
+#print axioms SmallCover.Draft.Vegas.shifted_law
+#print axioms SmallCover.Draft.Vegas.query
+#print axioms SmallCover.Draft.Vegas.start_price
+#print axioms SmallCover.Draft.Vegas.per_trial
+#print axioms SmallCover.Draft.Vegas.table_price
+#print axioms SmallCover.Draft.Vegas.scan_table
+#print axioms SmallCover.Draft.Vegas.verify_table
+#print axioms SmallCover.Draft.Vegas.stop_at
+#print axioms SmallCover.Draft.Panels.View.describes.links
+#print axioms SmallCover.Draft.Panels.View.describes.batch
+#print axioms SmallCover.Draft.Panels.View.describes.local_rows
+#print axioms SmallCover.Draft.Panels.View.endpoints
+#print axioms SmallCover.Draft.Panels.View.uniform
+#print axioms SmallCover.Draft.Panels.View.section_four
+#print axioms SmallCover.Draft.Mesh.Rim.honest
+#print axioms SmallCover.Draft.Mesh.Rim.reconstruct
+#print axioms SmallCover.Draft.Mesh.Hardness.connected_cover
+#print axioms SmallCover.Draft.Mesh.Hardness.section_five
+#print axioms SmallCover.Draft.Mesh.Hardness.section_six
+#print axioms SmallCover.Draft.Mesh.Hardness.corollary_thirty
+#print axioms SmallCover.Draft.Scheme.Citations.to_square_support
+#print axioms SmallCover.Draft.Scheme.Citations.effective_factor
+#print axioms SmallCover.Draft.Scheme.Citations.section_seven
+#print axioms SmallCover.Draft.Panels.Walk.scan
+#print axioms SmallCover.Draft.Panels.Walk.exact_order
+#print axioms SmallCover.Draft.Panels.Walk.distinct
+#print axioms SmallCover.Draft.Panels.Walk.access
+#print axioms SmallCover.Draft.Panels.Walk.range_eq
+#print axioms SmallCover.Draft.Panels.Walk.once
+#print axioms SmallCover.Draft.Panels.Table.at_bijective
+#print axioms SmallCover.Draft.Panels.Table.at_access
+#print axioms SmallCover.Draft.Panels.View.read_path
+#print axioms SmallCover.Draft.Panels.View.testWall_eq
+#print axioms SmallCover.Draft.Panels.View.describes.decode_all
+#print axioms SmallCover.Draft.Panels.View.describes.patches
+#print axioms SmallCover.Draft.Panels.View.describes.edge_test
+#print axioms SmallCover.Draft.Panels.Walk.material_eq
+#print axioms SmallCover.Draft.Panels.View.compact_eq
+#print axioms SmallCover.Draft.Panels.Scratch.space
+#print axioms SmallCover.Draft.Panels.Scratch.degree
+#print axioms SmallCover.Draft.Panels.View.linear_voxel
+#print axioms SmallCover.Draft.Stars.Transfer.optimal_order
+
+#print axioms SmallCover.Draft.Material.connected
+#print axioms SmallCover.Draft.Material.disconnected
+#print axioms SmallCover.Draft.Material.output_box
+#print axioms SmallCover.Draft.Material.output_connected
+#print axioms SmallCover.Draft.Material.output_grid
+#print axioms SmallCover.Draft.Material.upgrade
+#print axioms SmallCover.Draft.Material.grid_output
+#print axioms SmallCover.Draft.Material.grid
+#print axioms SmallCover.Draft.Material.disco_output
+#print axioms SmallCover.Draft.Material.planar

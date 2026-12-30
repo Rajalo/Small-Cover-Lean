@@ -1,0 +1,1635 @@
+Small Cover in Lean 4
+Local compilation with pinned dependencies. The initial project tree was built into an empty output directory. Extensions were compiled into that directory, then changed modules, their dependents and the final root import were rebuilt. Intermediate module totals refer to the tree at the time. The final freshness check covers individual additions as well as the batch logs. On the final root the transitive audit and the independent #print axioms commands were run in separate Lean processes. Output is assembled in source order. No project oleans are distributed. Use check.sh for a one-pass rebuild.
+
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Project compiler flags: -j2 -t0 -DwarningAsError=true -DautoImplicit=false
+
+go.log
+  1/397 checked SmallCover.Imports
+  2/397 checked SmallCover.Basic
+  3/397 checked SmallCover.Draft.Exchange
+  4/397 checked SmallCover.Draft.Shifts
+  5/397 checked SmallCover.Draft.Stars
+  6/397 checked SmallCover.Draft.Sweep
+  7/397 checked SmallCover.Draft.Columns
+  8/397 checked SmallCover.Draft.Windows
+  9/397 checked SmallCover.Budgets
+ 10/397 checked SmallCover.ArrangementAlgebra
+ 11/397 checked SmallCover.Encoding
+ 12/397 checked SmallCover.FiniteProbability
+ 13/397 checked SmallCover.Geometry
+ 14/397 checked SmallCover.MixedBounds
+ 15/397 checked SmallCover.Draft.SupportExchange
+ 16/397 checked SmallCover.AffineSignCount
+ 17/397 checked SmallCover.Draft.Glue
+ 18/397 checked SmallCover.Reweighting
+ 19/397 checked SmallCover.Draft.Gap
+ 20/397 checked SmallCover.Draft.Planar
+ 21/397 checked SmallCover.Draft.Atoms
+ 22/397 checked SmallCover.Draft.Gadgets
+ 23/397 checked SmallCover.Draft.Fast
+ 24/397 checked SmallCover.NetSize
+ 25/397 checked SmallCover.Localization
+ 26/397 checked SmallCover.SamplingMoments
+ 27/397 checked SmallCover.Draft.Density
+ 28/397 checked SmallCover.FourierMotzkin
+ 29/397 checked SmallCover.Draft.Bipartite
+ 30/397 checked SmallCover.NetReduction
+ 31/397 checked SmallCover.Draft.DivisionCount
+ 32/397 checked SmallCover.Draft.TubePath
+ 33/397 checked SmallCover.Draft.TileInterior
+ 34/397 checked SmallCover.Draft.AxisPaths
+ 35/397 checked SmallCover.Draft.Local
+ 36/397 checked SmallCover.Draft.ProjectionNormals
+ 37/397 checked SmallCover.Draft.Reduction
+ 38/397 checked SmallCover.Algorithm
+ 39/397 checked SmallCover.Draft.MinorWalk
+ 40/397 checked SmallCover.PairSplitting
+ 41/397 checked SmallCover.EndToEnd
+ 42/397 checked SmallCover.Draft.OrientedShells
+ 43/397 checked SmallCover.Draft.SupportBound
+ 44/397 checked SmallCover.Draft.WireGeometry
+ 45/397 checked SmallCover.Draft.Voxels
+ 46/397 checked SmallCover.Draft.BranchSets
+ 47/397 checked SmallCover.Draft.Anchors
+ 48/397 checked SmallCover.Draft.ShellCollar
+ 49/397 checked SmallCover.EpsilonNets
+ 50/397 checked SmallCover.Draft.FaceGraph
+ 51/397 checked SmallCover.Draft.RouteDensity
+ 52/397 checked SmallCover.Draft.ShellDual
+ 53/397 checked SmallCover.Draft.GeometricStar
+ 54/397 checked SmallCover.ComponentCells
+ 55/397 checked SmallCover.Draft.Incidence
+ 56/397 checked SmallCover.Draft.FiberJobs
+ 57/397 checked SmallCover.Draft.Subwindows
+ 58/397 checked SmallCover.DerivedNetOracle
+ 59/397 checked SmallCover.Draft.ShellAtoms
+ 60/397 checked SmallCover.Draft.AlmostPlanar
+ 61/397 checked SmallCover.CellIncidence
+ 62/397 checked SmallCover.Draft.WindowCandidates
+ 63/397 checked SmallCover.GlobalFromTrace
+ 64/397 checked SmallCover.Draft.Wires
+ 65/397 checked SmallCover.Resampling
+ 66/397 checked SmallCover.AffineCells
+ 67/397 checked SmallCover.Draft.ProjectionEnds
+ 68/397 checked SmallCover.Draft.PublishedExchange
+ 69/397 checked SmallCover.CellTransport
+ 70/397 checked SmallCover.FiniteReachability
+ 71/397 checked SmallCover.Draft.PatchIncidence
+ 72/397 checked SmallCover.Draft.WireBounds
+ 73/397 checked SmallCover.Draft.WindowGroups
+ 74/397 checked SmallCover.AdaptiveTrials
+ 75/397 checked SmallCover.Draft.Loops
+ 76/397 checked SmallCover.AffineIncidence
+ 77/397 checked SmallCover.PolyhedralTraces
+ 78/397 checked SmallCover.Draft.OuterProjection
+ 79/397 checked SmallCover.Draft.FiniteWindows
+ 80/397 checked SmallCover.Draft.LocalRecovery
+ 81/397 checked SmallCover.Draft.AuxiliaryJobs
+ 82/397 checked SmallCover.PolytopeVertices
+ 83/397 checked SmallCover.Draft.WindowWork
+ 84/397 checked SmallCover.AffineTransport
+ 85/397 checked SmallCover.RandomizedSearch
+ 86/397 checked SmallCover.EliminationEvents
+ 87/397 checked SmallCover.PolyhedralCover
+ 88/397 checked SmallCover.LocalComponentCover
+ 89/397 checked SmallCover.Draft.OutputSchedule
+ 90/397 checked SmallCover.Draft.District
+ 91/397 checked SmallCover.EncodedCandidates
+ 92/397 checked SmallCover.Draft.TubeBudgets
+ 93/397 checked SmallCover.MovingCover
+ 94/397 checked SmallCover.GridLocalization
+ 95/397 checked SmallCover.IntegerRealization
+ 96/397 checked SmallCover.SignEvents
+ 97/397 checked SmallCover.Draft.BlockRows
+ 98/397 checked SmallCover.Draft.DistrictSupport
+ 99/397 checked SmallCover.Draft.Clearance
+100/397 checked SmallCover.TransportToCodes
+101/397 checked SmallCover.Draft.Eight
+102/397 checked SmallCover.Draft.Convention
+103/397 checked SmallCover.PieceCompletion
+104/397 checked SmallCover.FiniteVerifier
+105/397 checked SmallCover.IntegerEvents
+106/397 checked SmallCover.Draft.OrderedRows
+107/397 checked SmallCover.Draft.ColorRun
+108/397 checked SmallCover.SpatialEvents
+109/397 checked SmallCover.IncidenceVerifier
+110/397 checked SmallCover.Draft.RationalTubes
+111/397 checked SmallCover.Draft.Routes
+112/397 checked SmallCover.StrictRealization
+113/397 checked SmallCover.Draft.ExchangeSentence
+114/397 checked SmallCover.Draft.LabeledRows
+115/397 checked SmallCover.RationalFeasibility
+116/397 checked SmallCover.WitnessTransport
+117/397 checked SmallCover.Draft.SolidInterior
+118/397 checked SmallCover.AffineCoverVerifier
+119/397 checked SmallCover.Draft.Pinning
+120/397 checked SmallCover.Draft.BlockLayout
+121/397 checked SmallCover.Draft.Readouts
+122/397 checked SmallCover.Draft.RationalMarks
+123/397 checked SmallCover.Draft.Grid
+124/397 checked SmallCover.IncrementalArrangement
+125/397 checked SmallCover.Draft.WireNames
+126/397 checked SmallCover.Draft.MomentVolume
+127/397 checked SmallCover.Draft.DecisionSearch
+128/397 checked SmallCover.SignRealization
+129/397 checked SmallCover.Draft.BlockSolution
+130/397 checked SmallCover.OutputSensitiveVerification
+131/397 checked SmallCover.Draft.MomentTags
+132/397 checked SmallCover.Draft.DistrictSize
+133/397 checked SmallCover.ParameterRealization
+134/397 checked SmallCover.Draft.BlockStream
+135/397 checked SmallCover.RationalWitness
+136/397 checked SmallCover.Draft.Coloring
+137/397 checked SmallCover.Draft.RoundedTags
+138/397 checked SmallCover.Draft.TaggedCross
+139/397 checked SmallCover.Draft.RecordCost
+140/397 checked SmallCover.Draft.DistrictSolver
+141/397 checked SmallCover.Draft.ShellStream
+142/397 checked SmallCover.ListedArrangement
+143/397 checked SmallCover.ConfigurationEncoding
+144/397 checked SmallCover.RationalBits
+145/397 checked SmallCover.Draft.Instance
+146/397 checked SmallCover.Draft.RationalWires
+147/397 checked SmallCover.Draft.DistrictFlags
+148/397 checked SmallCover.Draft.ListingTags
+149/397 checked SmallCover.Draft.ShellKeys
+150/397 checked SmallCover.RationalCover
+151/397 checked SmallCover.WitnessBits
+152/397 checked SmallCover.Draft.Tiles
+153/397 checked SmallCover.Draft.JointCenter
+154/397 checked SmallCover.Draft.Strips
+155/397 checked SmallCover.Draft.RayFrontier
+156/397 checked SmallCover.Draft.Finite
+157/397 checked SmallCover.Draft.DistrictDatabase
+158/397 checked SmallCover.Draft.OrientedMesh
+159/397 checked SmallCover.LocalEncodedBudget
+160/397 checked SmallCover.GridTranslation
+161/397 checked SmallCover.Draft.Thickening
+162/397 checked SmallCover.Draft.SpherePatch
+163/397 checked SmallCover.Draft.Bisect
+164/397 checked SmallCover.Draft.AxisOverlay
+165/397 checked SmallCover.GridCandidates
+166/397 checked SmallCover.Draft.Interiors
+167/397 checked SmallCover.Draft.JointSurface
+168/397 checked SmallCover.Draft.BoxCuts
+169/397 checked SmallCover.Draft.Jobs
+170/397 checked SmallCover.GlobalGridFamily
+171/397 checked SmallCover.Draft.TubeHull
+172/397 checked SmallCover.Draft.AxisStream
+173/397 checked SmallCover.Draft.Skeleton
+174/397 checked SmallCover.Draft.CapLabels
+175/397 checked SmallCover.GlobalEncodedCover
+176/397 checked SmallCover.Draft.Channels
+177/397 checked SmallCover.WordRamBounds
+178/397 checked SmallCover.Draft.Cursor
+179/397 checked SmallCover.Draft.VolumeMargin
+180/397 checked SmallCover.Draft.PrefixSlice
+181/397 checked SmallCover.Draft.CapEdges
+182/397 checked SmallCover.IntegerSignModel
+183/397 checked SmallCover.Draft.TesterMesh
+184/397 checked SmallCover.CountedSampling
+185/397 checked SmallCover.WordRamWeights
+186/397 checked SmallCover.RationalPlaneBits
+187/397 checked SmallCover.Draft.NestedStream
+188/397 checked SmallCover.Draft.LatticeClearance
+189/397 checked SmallCover.Draft.VoxelNames
+190/397 checked SmallCover.Draft.Attachment
+191/397 checked SmallCover.Draft.TrialCertificate
+192/397 checked SmallCover.Draft.MinimumCode
+193/397 checked SmallCover.Draft.GridShift
+194/397 checked SmallCover.Draft.VisitOrder
+195/397 checked SmallCover.Draft.LocalTables
+196/397 checked SmallCover.Draft.GluedTester
+197/397 checked SmallCover.Draft.WidthFormula
+198/397 checked SmallCover.Draft.CarrierCells
+199/397 checked SmallCover.Draft.MeshShift
+200/397 checked SmallCover.Draft.WallTables
+201/397 checked SmallCover.Draft.StreamOrder
+202/397 checked SmallCover.Draft.Backbone
+203/397 checked SmallCover.Draft.RationalSolid
+204/397 checked SmallCover.Draft.PlaneCriterion
+205/397 checked SmallCover.WitnessPartition
+206/397 checked SmallCover.Draft.TriangleCarriers
+207/397 checked SmallCover.Draft.WindowLabels
+208/397 checked SmallCover.Draft.Assembly
+209/397 checked SmallCover.Draft.KeepPosition
+210/397 checked SmallCover.Draft.StrictEmbedding
+211/397 checked SmallCover.Draft.FacePlanes
+212/397 checked SmallCover.Draft.FacetPrograms
+213/397 checked SmallCover.RationalWitnessEvents
+214/397 checked SmallCover.Draft.OverlayFaces
+215/397 checked SmallCover.Draft.VoxelCosts
+216/397 checked SmallCover.Draft.Strand
+217/397 checked SmallCover.Draft.HullPrinter
+218/397 checked SmallCover.Draft.ActivePlanes
+219/397 checked SmallCover.Draft.EdgePrograms
+220/397 checked SmallCover.Draft.OverlayBoundary
+221/397 checked SmallCover.RationalPieceDecoder
+222/397 checked SmallCover.ConstructiveWitnessPartition
+223/397 checked SmallCover.Draft.MeshHeights
+224/397 checked SmallCover.Draft.WindowCosts
+225/397 checked SmallCover.Draft.MeshExport
+226/397 checked SmallCover.Draft.InitialPosition
+227/397 checked SmallCover.Draft.PrintedTubes
+228/397 checked SmallCover.Draft.Connectors
+229/397 checked SmallCover.RationalActiveCells
+230/397 checked SmallCover.Draft.HaloGrid
+231/397 checked SmallCover.EventBits
+232/397 checked SmallCover.Draft.SingleSlice
+233/397 checked SmallCover.Draft.StrictJoint
+234/397 checked SmallCover.Draft.RunMesh
+235/397 checked SmallCover.ComputedCells
+236/397 checked SmallCover.Draft.LocalEnqueue
+237/397 checked SmallCover.CandidateBits
+238/397 checked SmallCover.Draft.EventClosure
+239/397 checked SmallCover.Draft.SweepWork
+240/397 checked SmallCover.Draft.CapTriangle
+241/397 checked SmallCover.Draft.OrderedTubes
+242/397 checked SmallCover.Draft.ReadPieces
+243/397 checked SmallCover.RationalPointChoice
+244/397 checked SmallCover.Draft.FrameMesh
+245/397 checked SmallCover.Draft.ReleaseStream
+246/397 checked SmallCover.VerifierBits
+247/397 checked SmallCover.Draft.SweepEnum
+248/397 checked SmallCover.Draft.SweepLists
+249/397 checked SmallCover.Draft.TranslationEvents
+250/397 checked SmallCover.Draft.MarkedSlice
+251/397 checked SmallCover.Draft.BlockBudget
+252/397 checked SmallCover.Draft.TubeHeights
+253/397 checked SmallCover.Draft.Inner
+254/397 checked SmallCover.Draft.CursorCharge
+255/397 checked SmallCover.Draft.TranslatedCover
+256/397 checked SmallCover.Draft.CapFromMesh
+257/397 checked SmallCover.Draft.DelayCharge
+258/397 checked SmallCover.RationalVerifier
+259/397 checked SmallCover.Draft.Crossing
+260/397 checked SmallCover.Draft.MeshListing
+261/397 checked SmallCover.Draft.Network
+262/397 checked SmallCover.Draft.ShiftedListing
+263/397 checked SmallCover.GeometricBuckets
+264/397 checked SmallCover.BucketSampling
+265/397 checked SmallCover.WitnessHistory
+266/397 checked SmallCover.ConstructiveBuckets
+267/397 checked SmallCover.SamplingHistoryInvariant
+268/397 checked SmallCover.Draft.Orthogonal
+269/397 checked SmallCover.BucketIterationObstruction
+270/397 checked SmallCover.ComputedBucketSampling
+271/397 checked SmallCover.Draft.Normalization
+272/397 checked SmallCover.LatticeCells
+273/397 checked SmallCover.Draft.PlanarReduction
+274/397 checked SmallCover.Draft.FiniteGraph
+275/397 checked SmallCover.Draft.Rectangles
+276/397 checked SmallCover.Draft.Extent
+277/397 checked SmallCover.Draft.Disco
+278/397 checked SmallCover.BucketFibers
+279/397 checked SmallCover.Draft.Listing
+280/397 checked SmallCover.Draft.DiscoReduction
+281/397 checked SmallCover.TranslationIndex
+282/397 checked SmallCover.Draft.ListTest
+283/397 checked SmallCover.Draft.FrameExample
+284/397 checked SmallCover.Draft.Compiler
+285/397 checked SmallCover.LatticeSampling
+286/397 checked SmallCover.Draft.ExampleCut
+287/397 checked SmallCover.Draft.LocalBoxes
+288/397 checked SmallCover.LatticeBits
+289/397 checked SmallCover.Draft.Replug
+290/397 checked SmallCover.BucketCountQueries
+291/397 checked SmallCover.Draft.Emission
+292/397 checked SmallCover.Draft.FrameLower
+293/397 checked SmallCover.Draft.BarRim
+294/397 checked SmallCover.Draft.TicketDraw
+295/397 checked SmallCover.Draft.FrameCovers
+296/397 checked SmallCover.QueryBits
+297/397 checked SmallCover.Draft.BarDecomposition
+298/397 checked SmallCover.Draft.Door
+299/397 checked SmallCover.Draft.FrameResult
+300/397 checked SmallCover.Draft.Size
+301/397 checked SmallCover.BucketDescription
+302/397 checked SmallCover.Draft.Junction
+303/397 checked SmallCover.Draft.TilePrices
+304/397 checked SmallCover.Draft.Decision
+305/397 checked SmallCover.CodeSampleVerifier
+306/397 checked SmallCover.Draft.Diameter
+307/397 checked SmallCover.Draft.BarLayout
+308/397 checked SmallCover.CodeSearchHistory
+309/397 checked SmallCover.Draft.BarContact
+310/397 checked SmallCover.WordRamGrid
+311/397 checked SmallCover.Draft.BarTree
+312/397 checked SmallCover.Draft.ProjectionScan
+313/397 checked SmallCover.Draft.BarSamples
+314/397 checked SmallCover.Draft.MeshBox
+315/397 checked SmallCover.Draft.MeshQuery
+316/397 checked SmallCover.Draft.SimpleDomain
+317/397 checked SmallCover.Draft.OpenBoxMark
+318/397 checked SmallCover.Draft.RayShift
+319/397 checked SmallCover.Draft.MeshCover
+320/397 checked SmallCover.Draft.SlitTree
+321/397 checked SmallCover.Draft.BarInsert
+322/397 checked SmallCover.Draft.SpatialMarks
+323/397 checked SmallCover.Draft.SlitSeparation
+324/397 checked SmallCover.Draft.PlanarMarks
+325/397 checked SmallCover.Draft.BarNormalize
+326/397 checked SmallCover.Draft.SlitLocal
+327/397 checked SmallCover.Draft.BarSearch
+328/397 checked SmallCover.Draft.FacetBits
+329/397 checked SmallCover.Draft.DistrictCoordinates
+330/397 checked SmallCover.Draft.SlitInput
+331/397 checked SmallCover.Draft.BarProgram
+332/397 checked SmallCover.Draft.ScanBits
+333/397 checked SmallCover.Draft.SlitCycles
+334/397 checked SmallCover.Draft.PlanarBits
+335/397 checked SmallCover.Draft.SlitBanks
+336/397 checked SmallCover.Draft.SimpleReduction
+337/397 checked SmallCover.Draft.SlitBoundary
+338/397 checked SmallCover.Draft.SimpleSize
+339/397 checked SmallCover.Draft.SlitCorners
+340/397 checked SmallCover.Draft.BarExample
+341/397 checked SmallCover.Draft.InteriorSector
+342/397 checked SmallCover.Draft.InteriorConnected
+343/397 checked SmallCover.Draft.SlitPieces
+344/397 checked SmallCover.Draft.MeshRational
+345/397 checked SmallCover.Draft.PaidMarks
+346/397 checked SmallCover.Draft.PolygonOverlay
+347/397 checked SmallCover.Draft.SlitScale
+348/397 checked SmallCover.Draft.CountingCost
+349/397 checked SmallCover.Draft.CommonRefinement
+350/397 checked SmallCover.Draft.MaskCharge
+351/397 checked SmallCover.Draft.TileMarks
+352/397 checked SmallCover.Draft.SpatialScan
+353/397 checked SmallCover.Draft.SearchCharge
+354/397 checked SmallCover.Draft.SweepEngine
+355/397 checked SmallCover.Draft.PolygonSigns
+356/397 checked SmallCover.Draft.AssemblyCost
+357/397 checked SmallCover.Draft.FirstHit
+358/397 checked SmallCover.Draft.ArrangementCost
+359/397 checked SmallCover.Draft.TubeProgram
+360/397 checked SmallCover.Draft.ConnectedCharge
+361/397 checked SmallCover.Draft.TubeCost
+362/397 checked SmallCover.Draft.SlitRoof
+363/397 checked SmallCover.Draft.PaidSweep
+364/397 checked SmallCover.Draft.ConnectedProgram
+365/397 checked SmallCover.Draft.Opening
+366/397 checked SmallCover.Draft.SweepResult
+367/397 checked SmallCover.Draft.ColumnProbe
+368/397 checked SmallCover.Draft.BucketHit
+369/397 checked SmallCover.Draft.SweepExponent
+370/397 checked SmallCover.Draft.ShiftForms
+371/397 checked SmallCover.Draft.ColumnSpans
+372/397 checked SmallCover.Draft.HistoryMass
+373/397 checked SmallCover.Draft.TileRules
+374/397 checked SmallCover.Draft.OriginFrame
+375/397 checked SmallCover.Draft.ChannelScan
+376/397 checked SmallCover.Draft.HistoryTickets
+377/397 checked SmallCover.Draft.ReplayPieces
+378/397 checked SmallCover.Draft.ReplaySquares
+379/397 checked SmallCover.Draft.ShiftHeights
+380/397 checked SmallCover.Draft.ChannelProgram
+381/397 checked SmallCover.Draft.HistoryTables
+382/397 checked SmallCover.Draft.ReplayRatio
+383/397 checked SmallCover.Draft.ChannelCorrect
+384/397 checked SmallCover.Draft.HistoryCharge
+385/397 checked SmallCover.Draft.FaceTicket
+386/397 checked SmallCover.Draft.MaskTags
+387/397 checked SmallCover.Draft.MarkedReduction
+388/397 checked SmallCover.Draft.FaceCharge
+389/397 checked SmallCover.Draft.HistoryRuntime
+390/397 checked SmallCover.Draft.ChannelDemo
+391/397 checked SmallCover.Draft.ShiftPricing
+392/397 checked SmallCover.Draft.ChannelTest
+393/397 checked SmallCover.Draft.ShiftConnected
+394/397 checked SmallCover.Draft.PieceToken
+395/397 checked SmallCover.Draft.TokenReplay
+396/397 checked SmallCover.Draft.SolutionArchive
+397/397 checked SmallCover
+
+inc.log
+fresh compiles 33
+397/429 checked SmallCover.Draft.AxisOverlay
+398/429 checked SmallCover.Draft.PolygonOverlay
+399/429 checked SmallCover.Draft.MaskCharge
+400/429 checked SmallCover.Draft.PolygonSigns
+401/429 checked SmallCover.Draft.ConnectedCharge
+402/429 checked SmallCover.Draft.ConnectedProgram
+403/429 checked SmallCover.Draft.ShiftForms
+404/429 checked SmallCover.Draft.TileRules
+405/429 checked SmallCover.Draft.OriginFrame
+406/429 checked SmallCover.Draft.ReplayPieces
+407/429 checked SmallCover.Draft.ReplaySquares
+408/429 checked SmallCover.Draft.TileFrame
+409/429 checked SmallCover.Draft.ShiftHeights
+410/429 checked SmallCover.Draft.ReplayRatio
+411/429 checked SmallCover.Draft.SolverDegree
+412/429 checked SmallCover.Draft.FaceTicket
+413/429 checked SmallCover.Draft.MaskTags
+414/429 checked SmallCover.Draft.FaceCharge
+415/429 checked SmallCover.Draft.PriceDegree
+416/429 checked SmallCover.Draft.OutputTickets
+417/429 checked SmallCover.Draft.ShiftPricing
+418/429 checked SmallCover.Draft.ExpandRecords
+419/429 checked SmallCover.Draft.ShiftConnected
+420/429 checked SmallCover.Draft.GlobalPurchase
+421/429 checked SmallCover.Draft.WholeDegree
+422/429 checked SmallCover.Draft.PieceToken
+423/429 checked SmallCover.Draft.ConnectedDegree
+424/429 checked SmallCover.Draft.TokenReplay
+425/429 checked SmallCover.Draft.DiscoScheme
+426/429 checked SmallCover.Draft.SolutionArchive
+427/429 checked SmallCover
+428/429 checked SmallCover.Draft.ConnectedRows
+429/429 checked SmallCover.Draft.ConnectedScheme
+
+incfinal.log
+fresh compiles 1
+436/436 checked SmallCover
+
+inc2.log
+fresh compiles 1
+444/444 checked SmallCover
+
+inc3.log
+fresh compiles 1
+452/452 checked SmallCover
+
+inc4.log
+fresh compiles 1
+462/462 checked SmallCover
+
+inc5.log
+fresh compiles 1
+463/463 checked SmallCover
+
+pre7.log
+fresh compiles 25
+463/487 checked SmallCover.Draft.SingleSlice
+464/487 checked SmallCover.Draft.CapTriangle
+465/487 checked SmallCover.Draft.MarkedSlice
+466/487 checked SmallCover.Draft.CapFromMesh
+467/487 checked SmallCover.Draft.ShiftedListing
+468/487 checked SmallCover.Draft.OneVoxel
+469/487 checked SmallCover.Draft.ScaleMesh
+470/487 checked SmallCover.Draft.PhysicalStream
+471/487 checked SmallCover.Draft.PhysicalGrid
+472/487 checked SmallCover.Draft.SplitTriangles
+473/487 checked SmallCover.Draft.SplitOrientation
+474/487 checked SmallCover.Draft.MatchingCaps
+475/487 checked SmallCover.Draft.SplitBudget
+476/487 checked SmallCover.Draft.GridApplication
+477/487 checked SmallCover.Draft.SlideCap
+478/487 checked SmallCover.Draft.CapOpen
+479/487 checked SmallCover.Draft.CapRegion
+480/487 checked SmallCover.Draft.CapGraph
+481/487 checked SmallCover.Draft.CapKeys
+482/487 checked SmallCover.Draft.CapShells
+483/487 checked SmallCover.Draft.IndependentCaps
+484/487 checked SmallCover.Draft.HalfClip
+485/487 checked SmallCover.Draft.SingleGrid
+486/487 checked SmallCover.Draft.IndependentGrid
+487/487 checked SmallCover
+
+inc7.log
+fresh compiles 1
+513/513 checked SmallCover
+
+pre8.log
+fresh compiles 14
+536/549 checked SmallCover.Draft.VegasPieces
+537/549 checked SmallCover.Draft.HardJobs
+538/549 checked SmallCover.Draft.EffectiveCheck
+539/549 checked SmallCover.Draft.HardMap
+540/549 checked SmallCover.Draft.EffectiveScheme
+541/549 checked SmallCover.Draft.HardSize
+542/549 checked SmallCover.Draft.PlanarParameters
+543/549 checked SmallCover.Draft.HardSource
+544/549 checked SmallCover.Draft.PlanarSection
+545/549 checked SmallCover.Draft.HardResources
+546/549 checked SmallCover.Draft.HardPrice
+547/549 checked SmallCover.Draft.HardOracle
+548/549 checked SmallCover.Draft.HardSections
+549/549 checked SmallCover
+
+inc8a.log
+fresh compiles 1
+551/551 checked SmallCover
+
+panelnew.log
+23:59:53 PanelCharges
+00:00:00 PanelStream
+00:00:06 PanelSection
+
+inc8.log
+fresh compiles 1
+565/565 checked SmallCover
+
+inc8b.log
+fresh compiles 1
+573/573 checked SmallCover
+
+inc8c.log
+fresh compiles 1
+578/578 checked SmallCover
+
+audblocks.log
+Part 0 checked
+Part 1 checked
+Part 4 checked
+Part 2 checked
+Part 3 checked
+All 396 individual #print axioms commands and the full transitive check ran against the same root import.
+
+fileaudit.log
+Verified that the last root build reaches all 578 modules. Each compiled module is at least as recent as its source and project dependencies.
+Source scan passed. No sorry, admit, axiom, native_decide or sorryAx tokens in code.
+1510 checked result references and 11 additional example references. 1174 distinct declarations in numbered result references.
+All relative source links in the inventory resolve.
+All 38 result labels and kinds match the six source sections in order.
+current SmallCover
+current SmallCover.AdaptiveTrials
+current SmallCover.AffineCells
+current SmallCover.AffineCoverVerifier
+current SmallCover.AffineIncidence
+current SmallCover.AffineSignCount
+current SmallCover.AffineTransport
+current SmallCover.Algorithm
+current SmallCover.ArrangementAlgebra
+current SmallCover.Basic
+current SmallCover.BucketCountQueries
+current SmallCover.BucketDescription
+current SmallCover.BucketFibers
+current SmallCover.BucketIterationObstruction
+current SmallCover.BucketSampling
+current SmallCover.Budgets
+current SmallCover.CandidateBits
+current SmallCover.CellIncidence
+current SmallCover.CellTransport
+current SmallCover.CodeSampleVerifier
+current SmallCover.CodeSearchHistory
+current SmallCover.ComponentCells
+current SmallCover.ComputedBucketSampling
+current SmallCover.ComputedCells
+current SmallCover.ConfigurationEncoding
+current SmallCover.ConstructiveBuckets
+current SmallCover.ConstructiveWitnessPartition
+current SmallCover.CountedSampling
+current SmallCover.DerivedNetOracle
+current SmallCover.Draft.ActivePlanes
+current SmallCover.Draft.AlmostPlanar
+current SmallCover.Draft.Anchors
+current SmallCover.Draft.ArrangementCost
+current SmallCover.Draft.Assembly
+current SmallCover.Draft.AssemblyCost
+current SmallCover.Draft.Atoms
+current SmallCover.Draft.Attachment
+current SmallCover.Draft.AuxiliaryJobs
+current SmallCover.Draft.AvoidSkeleton
+current SmallCover.Draft.AxisOverlay
+current SmallCover.Draft.AxisPaths
+current SmallCover.Draft.AxisStream
+current SmallCover.Draft.Backbone
+current SmallCover.Draft.BarContact
+current SmallCover.Draft.BarDecomposition
+current SmallCover.Draft.BarExample
+current SmallCover.Draft.BarInsert
+current SmallCover.Draft.BarLayout
+current SmallCover.Draft.BarNormalize
+current SmallCover.Draft.BarProgram
+current SmallCover.Draft.BarRim
+current SmallCover.Draft.BarSamples
+current SmallCover.Draft.BarSearch
+current SmallCover.Draft.BarTree
+current SmallCover.Draft.Bipartite
+current SmallCover.Draft.Bisect
+current SmallCover.Draft.BlockBudget
+current SmallCover.Draft.BlockLayout
+current SmallCover.Draft.BlockRows
+current SmallCover.Draft.BlockSolution
+current SmallCover.Draft.BlockStream
+current SmallCover.Draft.BoxCuts
+current SmallCover.Draft.BranchSets
+current SmallCover.Draft.BucketHit
+current SmallCover.Draft.BuyShift
+current SmallCover.Draft.CapEdges
+current SmallCover.Draft.CapFromMesh
+current SmallCover.Draft.CapGraph
+current SmallCover.Draft.CapKeys
+current SmallCover.Draft.CapLabels
+current SmallCover.Draft.CapOpen
+current SmallCover.Draft.CapRegion
+current SmallCover.Draft.CapShells
+current SmallCover.Draft.CapTriangle
+current SmallCover.Draft.CarrierCells
+current SmallCover.Draft.ChannelCorrect
+current SmallCover.Draft.ChannelDemo
+current SmallCover.Draft.ChannelProgram
+current SmallCover.Draft.ChannelScan
+current SmallCover.Draft.ChannelTest
+current SmallCover.Draft.Channels
+current SmallCover.Draft.Clearance
+current SmallCover.Draft.ClosedClip
+current SmallCover.Draft.ColorRun
+current SmallCover.Draft.Coloring
+current SmallCover.Draft.ColumnProbe
+current SmallCover.Draft.ColumnSpans
+current SmallCover.Draft.Columns
+current SmallCover.Draft.CommonRefinement
+current SmallCover.Draft.Compiler
+current SmallCover.Draft.Conforming
+current SmallCover.Draft.ConnectedCharge
+current SmallCover.Draft.ConnectedDegree
+current SmallCover.Draft.ConnectedProgram
+current SmallCover.Draft.ConnectedRows
+current SmallCover.Draft.ConnectedScheme
+current SmallCover.Draft.Connectors
+current SmallCover.Draft.Convention
+current SmallCover.Draft.CopyCover
+current SmallCover.Draft.CountingCost
+current SmallCover.Draft.CountingDegree
+current SmallCover.Draft.CountingInput
+current SmallCover.Draft.Crossing
+current SmallCover.Draft.CrossingBall
+current SmallCover.Draft.CrossingRule
+current SmallCover.Draft.Cursor
+current SmallCover.Draft.CursorCharge
+current SmallCover.Draft.Decision
+current SmallCover.Draft.DecisionSearch
+current SmallCover.Draft.DelayCharge
+current SmallCover.Draft.Density
+current SmallCover.Draft.Diameter
+current SmallCover.Draft.Disco
+current SmallCover.Draft.DiscoOutput
+current SmallCover.Draft.DiscoReduction
+current SmallCover.Draft.DiscoScheme
+current SmallCover.Draft.District
+current SmallCover.Draft.DistrictCoordinates
+current SmallCover.Draft.DistrictDatabase
+current SmallCover.Draft.DistrictFlags
+current SmallCover.Draft.DistrictSize
+current SmallCover.Draft.DistrictSolver
+current SmallCover.Draft.DistrictSupport
+current SmallCover.Draft.DivisionCount
+current SmallCover.Draft.Door
+current SmallCover.Draft.EdgePrograms
+current SmallCover.Draft.EffectiveCheck
+current SmallCover.Draft.EffectiveScheme
+current SmallCover.Draft.Eight
+current SmallCover.Draft.EmbeddedSweep
+current SmallCover.Draft.Emission
+current SmallCover.Draft.EventClosure
+current SmallCover.Draft.ExampleCut
+current SmallCover.Draft.Exchange
+current SmallCover.Draft.ExchangeSentence
+current SmallCover.Draft.ExpandRecords
+current SmallCover.Draft.Extent
+current SmallCover.Draft.FaceCharge
+current SmallCover.Draft.FaceGraph
+current SmallCover.Draft.FacePlanes
+current SmallCover.Draft.FaceTicket
+current SmallCover.Draft.FacetBits
+current SmallCover.Draft.FacetPrograms
+current SmallCover.Draft.FanCells
+current SmallCover.Draft.FanCover
+current SmallCover.Draft.FanDimension
+current SmallCover.Draft.FanExit
+current SmallCover.Draft.FanFaces
+current SmallCover.Draft.FanHull
+current SmallCover.Draft.FanMesh
+current SmallCover.Draft.FanProgram
+current SmallCover.Draft.FanProper
+current SmallCover.Draft.FanRows
+current SmallCover.Draft.FanScan
+current SmallCover.Draft.FanSupport
+current SmallCover.Draft.Fast
+current SmallCover.Draft.FiberJobs
+current SmallCover.Draft.Finite
+current SmallCover.Draft.FiniteCitations
+current SmallCover.Draft.FiniteGraph
+current SmallCover.Draft.FiniteWindows
+current SmallCover.Draft.FirstHit
+current SmallCover.Draft.FixedDegree
+current SmallCover.Draft.FrameCovers
+current SmallCover.Draft.FrameExample
+current SmallCover.Draft.FrameLower
+current SmallCover.Draft.FrameMesh
+current SmallCover.Draft.FrameResult
+current SmallCover.Draft.FullCells
+current SmallCover.Draft.Gadgets
+current SmallCover.Draft.Gap
+current SmallCover.Draft.GapMesh
+current SmallCover.Draft.GapTime
+current SmallCover.Draft.GeometricStar
+current SmallCover.Draft.GlobalPurchase
+current SmallCover.Draft.Glue
+current SmallCover.Draft.GluedTester
+current SmallCover.Draft.Grid
+current SmallCover.Draft.GridApplication
+current SmallCover.Draft.GridShift
+current SmallCover.Draft.HalfClip
+current SmallCover.Draft.HaloGrid
+current SmallCover.Draft.HardJobs
+current SmallCover.Draft.HardMap
+current SmallCover.Draft.HardOracle
+current SmallCover.Draft.HardPrice
+current SmallCover.Draft.HardResources
+current SmallCover.Draft.HardSections
+current SmallCover.Draft.HardSize
+current SmallCover.Draft.HardSource
+current SmallCover.Draft.HistoryCharge
+current SmallCover.Draft.HistoryDegree
+current SmallCover.Draft.HistoryMass
+current SmallCover.Draft.HistoryRuntime
+current SmallCover.Draft.HistoryTables
+current SmallCover.Draft.HistoryTickets
+current SmallCover.Draft.HistoryTotal
+current SmallCover.Draft.HullPrinter
+current SmallCover.Draft.Incidence
+current SmallCover.Draft.IncidenceBound
+current SmallCover.Draft.IncidenceChain
+current SmallCover.Draft.IncidenceCost
+current SmallCover.Draft.IncidenceGraph
+current SmallCover.Draft.IncidencePorts
+current SmallCover.Draft.IncidenceProjection
+current SmallCover.Draft.IncidenceQuery
+current SmallCover.Draft.IncidenceWalk
+current SmallCover.Draft.IndependentCaps
+current SmallCover.Draft.IndependentGrid
+current SmallCover.Draft.InitialPosition
+current SmallCover.Draft.Inner
+current SmallCover.Draft.InputTariff
+current SmallCover.Draft.Instance
+current SmallCover.Draft.InteriorConnected
+current SmallCover.Draft.InteriorSector
+current SmallCover.Draft.Interiors
+current SmallCover.Draft.IntersectionSupport
+current SmallCover.Draft.IsolatedSupport
+current SmallCover.Draft.Jobs
+current SmallCover.Draft.JointCenter
+current SmallCover.Draft.JointSurface
+current SmallCover.Draft.Junction
+current SmallCover.Draft.KeepPosition
+current SmallCover.Draft.LabeledRows
+current SmallCover.Draft.LatticeClearance
+current SmallCover.Draft.ListTest
+current SmallCover.Draft.Listing
+current SmallCover.Draft.ListingTags
+current SmallCover.Draft.Local
+current SmallCover.Draft.LocalApplications
+current SmallCover.Draft.LocalBoxes
+current SmallCover.Draft.LocalEnqueue
+current SmallCover.Draft.LocalRecovery
+current SmallCover.Draft.LocalTables
+current SmallCover.Draft.Loops
+current SmallCover.Draft.MarkedReduction
+current SmallCover.Draft.MarkedSlice
+current SmallCover.Draft.MaskCharge
+current SmallCover.Draft.MaskTags
+current SmallCover.Draft.MatchingCaps
+current SmallCover.Draft.MeshBox
+current SmallCover.Draft.MeshCover
+current SmallCover.Draft.MeshExport
+current SmallCover.Draft.MeshHeights
+current SmallCover.Draft.MeshListing
+current SmallCover.Draft.MeshQuery
+current SmallCover.Draft.MeshRational
+current SmallCover.Draft.MeshShift
+current SmallCover.Draft.MinimumCode
+current SmallCover.Draft.MinorWalk
+current SmallCover.Draft.MomentTags
+current SmallCover.Draft.MomentVolume
+current SmallCover.Draft.NestedStream
+current SmallCover.Draft.Network
+current SmallCover.Draft.Normalization
+current SmallCover.Draft.OneVoxel
+current SmallCover.Draft.OpenBoxMark
+current SmallCover.Draft.Opening
+current SmallCover.Draft.OrderedRows
+current SmallCover.Draft.OrderedTubes
+current SmallCover.Draft.OrientedMesh
+current SmallCover.Draft.OrientedShells
+current SmallCover.Draft.OriginFrame
+current SmallCover.Draft.Orthogonal
+current SmallCover.Draft.OuterProjection
+current SmallCover.Draft.OutputSchedule
+current SmallCover.Draft.OutputTickets
+current SmallCover.Draft.OverlayBoundary
+current SmallCover.Draft.OverlayFaces
+current SmallCover.Draft.OverlayWork
+current SmallCover.Draft.PaidMarks
+current SmallCover.Draft.PaidSweep
+current SmallCover.Draft.PanelAccessGraph
+current SmallCover.Draft.PanelAtoms
+current SmallCover.Draft.PanelBands
+current SmallCover.Draft.PanelBatch
+current SmallCover.Draft.PanelBound
+current SmallCover.Draft.PanelCharges
+current SmallCover.Draft.PanelCursor
+current SmallCover.Draft.PanelEnds
+current SmallCover.Draft.PanelFaces
+current SmallCover.Draft.PanelGroups
+current SmallCover.Draft.PanelIdentifiers
+current SmallCover.Draft.PanelImplicit
+current SmallCover.Draft.PanelJobs
+current SmallCover.Draft.PanelLinear
+current SmallCover.Draft.PanelOrder
+current SmallCover.Draft.PanelRandomAccess
+current SmallCover.Draft.PanelSection
+current SmallCover.Draft.PanelStream
+current SmallCover.Draft.PanelTable
+current SmallCover.Draft.PanelView
+current SmallCover.Draft.PanelWalk
+current SmallCover.Draft.PanelWorkspace
+current SmallCover.Draft.PatchIncidence
+current SmallCover.Draft.PhysicalGrid
+current SmallCover.Draft.PhysicalStream
+current SmallCover.Draft.PhysicalUnits
+current SmallCover.Draft.PieceCompletion2
+current SmallCover.Draft.PieceGrid
+current SmallCover.Draft.PieceReading
+current SmallCover.Draft.PieceRegions
+current SmallCover.Draft.PieceReport
+current SmallCover.Draft.PieceToken
+current SmallCover.Draft.Pinning
+current SmallCover.Draft.Planar
+current SmallCover.Draft.PlanarBits
+current SmallCover.Draft.PlanarCrossing
+current SmallCover.Draft.PlanarEPTAS
+current SmallCover.Draft.PlanarMarks
+current SmallCover.Draft.PlanarParameters
+current SmallCover.Draft.PlanarReduction
+current SmallCover.Draft.PlanarSection
+current SmallCover.Draft.PlaneCriterion
+current SmallCover.Draft.PlaneDiagram
+current SmallCover.Draft.PlaneSamples
+current SmallCover.Draft.PolyJobs
+current SmallCover.Draft.PolygonOverlay
+current SmallCover.Draft.PolygonSamples
+current SmallCover.Draft.PolygonSigns
+current SmallCover.Draft.PrefixSlice
+current SmallCover.Draft.Preprocess
+current SmallCover.Draft.PriceDegree
+current SmallCover.Draft.PrintedPolygons
+current SmallCover.Draft.PrintedTubes
+current SmallCover.Draft.ProjectedArea
+current SmallCover.Draft.ProjectedWalls
+current SmallCover.Draft.ProjectionEnds
+current SmallCover.Draft.ProjectionNormals
+current SmallCover.Draft.ProjectionScan
+current SmallCover.Draft.PublishedExchange
+current SmallCover.Draft.RationalMarks
+current SmallCover.Draft.RationalSolid
+current SmallCover.Draft.RationalTubes
+current SmallCover.Draft.RationalWires
+current SmallCover.Draft.RawBands
+current SmallCover.Draft.RawCut
+current SmallCover.Draft.RawFaces
+current SmallCover.Draft.RawGrouping
+current SmallCover.Draft.RawListing
+current SmallCover.Draft.RawNormals
+current SmallCover.Draft.RawPanels
+current SmallCover.Draft.RawPhysical
+current SmallCover.Draft.RawProduct
+current SmallCover.Draft.RawRoutine
+current SmallCover.Draft.RawSurface
+current SmallCover.Draft.RawTest
+current SmallCover.Draft.RawVolume
+current SmallCover.Draft.RawZoom
+current SmallCover.Draft.RayCount
+current SmallCover.Draft.RayFrontier
+current SmallCover.Draft.RayShift
+current SmallCover.Draft.ReadPieces
+current SmallCover.Draft.Readouts
+current SmallCover.Draft.RecordCost
+current SmallCover.Draft.Rectangles
+current SmallCover.Draft.Reduction
+current SmallCover.Draft.ReleaseStream
+current SmallCover.Draft.ReplayPieces
+current SmallCover.Draft.ReplayRatio
+current SmallCover.Draft.ReplaySquares
+current SmallCover.Draft.Replug
+current SmallCover.Draft.RimCells
+current SmallCover.Draft.RimCorners
+current SmallCover.Draft.RimDirections
+current SmallCover.Draft.RimFrontier
+current SmallCover.Draft.RimGrid
+current SmallCover.Draft.RimLists
+current SmallCover.Draft.RimOutput
+current SmallCover.Draft.RimRead
+current SmallCover.Draft.RimSimple
+current SmallCover.Draft.RimWalk
+current SmallCover.Draft.RoundedTags
+current SmallCover.Draft.RouteDensity
+current SmallCover.Draft.Routes
+current SmallCover.Draft.RunMesh
+current SmallCover.Draft.SampleHeight
+current SmallCover.Draft.ScaleMesh
+current SmallCover.Draft.ScanBits
+current SmallCover.Draft.SchemeInputs
+current SmallCover.Draft.SearchCharge
+current SmallCover.Draft.ShellAtoms
+current SmallCover.Draft.ShellCollar
+current SmallCover.Draft.ShellDual
+current SmallCover.Draft.ShellKeys
+current SmallCover.Draft.ShellStream
+current SmallCover.Draft.ShiftConnected
+current SmallCover.Draft.ShiftForms
+current SmallCover.Draft.ShiftHeights
+current SmallCover.Draft.ShiftPricing
+current SmallCover.Draft.ShiftedListing
+current SmallCover.Draft.Shifts
+current SmallCover.Draft.SimpleDomain
+current SmallCover.Draft.SimpleReduction
+current SmallCover.Draft.SimpleSize
+current SmallCover.Draft.SingleGrid
+current SmallCover.Draft.SingleSlice
+current SmallCover.Draft.Size
+current SmallCover.Draft.Skeleton
+current SmallCover.Draft.SlideCap
+current SmallCover.Draft.SlitBanks
+current SmallCover.Draft.SlitBoundary
+current SmallCover.Draft.SlitCorners
+current SmallCover.Draft.SlitCycles
+current SmallCover.Draft.SlitInput
+current SmallCover.Draft.SlitLocal
+current SmallCover.Draft.SlitPieces
+current SmallCover.Draft.SlitRoof
+current SmallCover.Draft.SlitScale
+current SmallCover.Draft.SlitSeparation
+current SmallCover.Draft.SlitTree
+current SmallCover.Draft.SolidInterior
+current SmallCover.Draft.SolutionArchive
+current SmallCover.Draft.SolverDegree
+current SmallCover.Draft.SpatialCrossing
+current SmallCover.Draft.SpatialMarks
+current SmallCover.Draft.SpatialSamples
+current SmallCover.Draft.SpatialScan
+current SmallCover.Draft.SpherePatch
+current SmallCover.Draft.SplitBudget
+current SmallCover.Draft.SplitOrientation
+current SmallCover.Draft.SplitTriangles
+current SmallCover.Draft.StarConnectivity
+current SmallCover.Draft.Stars
+current SmallCover.Draft.Strand
+current SmallCover.Draft.StreamOrder
+current SmallCover.Draft.StrictEmbedding
+current SmallCover.Draft.StrictJoint
+current SmallCover.Draft.Strips
+current SmallCover.Draft.Subwindows
+current SmallCover.Draft.SupportBound
+current SmallCover.Draft.SupportExchange
+current SmallCover.Draft.SupportLines
+current SmallCover.Draft.SupportSquares
+current SmallCover.Draft.Sweep
+current SmallCover.Draft.SweepEngine
+current SmallCover.Draft.SweepEnum
+current SmallCover.Draft.SweepExponent
+current SmallCover.Draft.SweepLists
+current SmallCover.Draft.SweepResult
+current SmallCover.Draft.SweepWork
+current SmallCover.Draft.TaggedCross
+current SmallCover.Draft.TesterMesh
+current SmallCover.Draft.Thickening
+current SmallCover.Draft.TicketDraw
+current SmallCover.Draft.TileAxes
+current SmallCover.Draft.TileFrame
+current SmallCover.Draft.TileInterior
+current SmallCover.Draft.TileJoin
+current SmallCover.Draft.TileMarks
+current SmallCover.Draft.TilePayment
+current SmallCover.Draft.TilePrices
+current SmallCover.Draft.TileRules
+current SmallCover.Draft.Tiles
+current SmallCover.Draft.TokenReplay
+current SmallCover.Draft.TranslatedCover
+current SmallCover.Draft.TranslationEvents
+current SmallCover.Draft.TrialCertificate
+current SmallCover.Draft.TriangleCarriers
+current SmallCover.Draft.TriangleCrossing
+current SmallCover.Draft.TriangleHistory
+current SmallCover.Draft.TubeAtlas
+current SmallCover.Draft.TubeBoxes
+current SmallCover.Draft.TubeBudgets
+current SmallCover.Draft.TubeCost
+current SmallCover.Draft.TubeElimination
+current SmallCover.Draft.TubeHeights
+current SmallCover.Draft.TubeHull
+current SmallCover.Draft.TubePath
+current SmallCover.Draft.TubeProgram
+current SmallCover.Draft.UnitRepresentation
+current SmallCover.Draft.VegasBatch
+current SmallCover.Draft.VegasBudgets
+current SmallCover.Draft.VegasCells
+current SmallCover.Draft.VegasCharge
+current SmallCover.Draft.VegasDegree
+current SmallCover.Draft.VegasGlobal
+current SmallCover.Draft.VegasHeight
+current SmallCover.Draft.VegasLaunch
+current SmallCover.Draft.VegasPieces
+current SmallCover.Draft.VegasPrice
+current SmallCover.Draft.VegasReach
+current SmallCover.Draft.VegasSample
+current SmallCover.Draft.VegasSection
+current SmallCover.Draft.VegasTables
+current SmallCover.Draft.VegasTime
+current SmallCover.Draft.VegasZones
+current SmallCover.Draft.VisitOrder
+current SmallCover.Draft.VolumeMargin
+current SmallCover.Draft.VoxelCosts
+current SmallCover.Draft.VoxelNames
+current SmallCover.Draft.Voxels
+current SmallCover.Draft.WallTables
+current SmallCover.Draft.WholeDegree
+current SmallCover.Draft.WholePolygon
+current SmallCover.Draft.WidthFormula
+current SmallCover.Draft.WindowCandidates
+current SmallCover.Draft.WindowCosts
+current SmallCover.Draft.WindowGroups
+current SmallCover.Draft.WindowLabels
+current SmallCover.Draft.WindowWork
+current SmallCover.Draft.Windows
+current SmallCover.Draft.WireBounds
+current SmallCover.Draft.WireGeometry
+current SmallCover.Draft.WireNames
+current SmallCover.Draft.Wires
+current SmallCover.EliminationEvents
+current SmallCover.EncodedCandidates
+current SmallCover.Encoding
+current SmallCover.EndToEnd
+current SmallCover.EpsilonNets
+current SmallCover.EventBits
+current SmallCover.FiniteProbability
+current SmallCover.FiniteReachability
+current SmallCover.FiniteVerifier
+current SmallCover.FourierMotzkin
+current SmallCover.GeometricBuckets
+current SmallCover.Geometry
+current SmallCover.GlobalEncodedCover
+current SmallCover.GlobalFromTrace
+current SmallCover.GlobalGridFamily
+current SmallCover.GridCandidates
+current SmallCover.GridLocalization
+current SmallCover.GridTranslation
+current SmallCover.Imports
+current SmallCover.IncidenceVerifier
+current SmallCover.IncrementalArrangement
+current SmallCover.IntegerEvents
+current SmallCover.IntegerRealization
+current SmallCover.IntegerSignModel
+current SmallCover.LatticeBits
+current SmallCover.LatticeCells
+current SmallCover.LatticeSampling
+current SmallCover.ListedArrangement
+current SmallCover.LocalComponentCover
+current SmallCover.LocalEncodedBudget
+current SmallCover.Localization
+current SmallCover.MixedBounds
+current SmallCover.MovingCover
+current SmallCover.NetReduction
+current SmallCover.NetSize
+current SmallCover.OutputSensitiveVerification
+current SmallCover.PairSplitting
+current SmallCover.ParameterRealization
+current SmallCover.PieceCompletion
+current SmallCover.PolyhedralCover
+current SmallCover.PolyhedralTraces
+current SmallCover.PolytopeVertices
+current SmallCover.QueryBits
+current SmallCover.RandomizedSearch
+current SmallCover.RationalActiveCells
+current SmallCover.RationalBits
+current SmallCover.RationalCover
+current SmallCover.RationalFeasibility
+current SmallCover.RationalPieceDecoder
+current SmallCover.RationalPlaneBits
+current SmallCover.RationalPointChoice
+current SmallCover.RationalVerifier
+current SmallCover.RationalWitness
+current SmallCover.RationalWitnessEvents
+current SmallCover.Resampling
+current SmallCover.Reweighting
+current SmallCover.SamplingHistoryInvariant
+current SmallCover.SamplingMoments
+current SmallCover.SignEvents
+current SmallCover.SignRealization
+current SmallCover.SpatialEvents
+current SmallCover.StrictRealization
+current SmallCover.TranslationIndex
+current SmallCover.TransportToCodes
+current SmallCover.VerifierBits
+current SmallCover.WitnessBits
+current SmallCover.WitnessHistory
+current SmallCover.WitnessPartition
+current SmallCover.WitnessTransport
+current SmallCover.WordRamBounds
+current SmallCover.WordRamGrid
+current SmallCover.WordRamWeights
+
+New project modules compiled and checked in this revision
+SmallCover/Draft/HardJobs.lean
+SmallCover/Draft/HardMap.lean
+SmallCover/Draft/HardOracle.lean
+SmallCover/Draft/HardPrice.lean
+SmallCover/Draft/HardResources.lean
+SmallCover/Draft/HardSections.lean
+SmallCover/Draft/HardSize.lean
+SmallCover/Draft/HardSource.lean
+SmallCover/Draft/IntersectionSupport.lean
+SmallCover/Draft/IsolatedSupport.lean
+SmallCover/Draft/PanelAccessGraph.lean
+SmallCover/Draft/PanelAtoms.lean
+SmallCover/Draft/PanelBands.lean
+SmallCover/Draft/PanelBatch.lean
+SmallCover/Draft/PanelBound.lean
+SmallCover/Draft/PanelCharges.lean
+SmallCover/Draft/PanelCursor.lean
+SmallCover/Draft/PanelEnds.lean
+SmallCover/Draft/PanelFaces.lean
+SmallCover/Draft/PanelGroups.lean
+SmallCover/Draft/PanelIdentifiers.lean
+SmallCover/Draft/PanelImplicit.lean
+SmallCover/Draft/PanelJobs.lean
+SmallCover/Draft/PanelLinear.lean
+SmallCover/Draft/PanelOrder.lean
+SmallCover/Draft/PanelRandomAccess.lean
+SmallCover/Draft/PanelSection.lean
+SmallCover/Draft/PanelStream.lean
+SmallCover/Draft/PanelTable.lean
+SmallCover/Draft/PanelView.lean
+SmallCover/Draft/PanelWalk.lean
+SmallCover/Draft/PanelWorkspace.lean
+SmallCover/Draft/PieceCompletion2.lean
+SmallCover/Draft/PieceGrid.lean
+SmallCover/Draft/PieceReading.lean
+SmallCover/Draft/PieceRegions.lean
+SmallCover/Draft/PieceReport.lean
+SmallCover/Draft/PlanarParameters.lean
+SmallCover/Draft/PlanarSection.lean
+SmallCover/Draft/RimCells.lean
+SmallCover/Draft/RimCorners.lean
+SmallCover/Draft/RimDirections.lean
+SmallCover/Draft/RimFrontier.lean
+SmallCover/Draft/RimGrid.lean
+SmallCover/Draft/RimLists.lean
+SmallCover/Draft/RimOutput.lean
+SmallCover/Draft/RimRead.lean
+SmallCover/Draft/RimSimple.lean
+SmallCover/Draft/RimWalk.lean
+SmallCover/Draft/VegasBatch.lean
+SmallCover/Draft/VegasBudgets.lean
+SmallCover/Draft/VegasCells.lean
+SmallCover/Draft/VegasCharge.lean
+SmallCover/Draft/VegasDegree.lean
+SmallCover/Draft/VegasGlobal.lean
+SmallCover/Draft/VegasHeight.lean
+SmallCover/Draft/VegasLaunch.lean
+SmallCover/Draft/VegasPieces.lean
+SmallCover/Draft/VegasPrice.lean
+SmallCover/Draft/VegasReach.lean
+SmallCover/Draft/VegasSample.lean
+SmallCover/Draft/VegasSection.lean
+SmallCover/Draft/VegasTables.lean
+SmallCover/Draft/VegasTime.lean
+SmallCover/Draft/VegasZones.lean
+
+Final Lean checks with -j2 -t0 -DwarningAsError=true
+
+Audit.lean
+Axiom audit passed for 10778 kernel-safe SmallCover declarations.
+'SmallCover.Draft.open_box_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.global_encoded_cover_of_regular_pieces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.global_integer_sign_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.codeSamplingRun_bounded_history' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.codeVerifier_expected_trials' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.weighted_net_failure_le_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.lattice_avoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.single_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.assembly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.replicated_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.placement_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.fast3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.generic_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Gadgets.controls' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Gadgets.pair_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.trim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.restore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.cut_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.disco_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.exact_side_decision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Sweep.sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Planar.local_sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Planar.local_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Planar.state_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Density.minor_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Exchange.approximate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Planar.global_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Exchange.reuse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Glue.components' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.atom_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.atom_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.voxel_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.anchoring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.at_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.rise_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.fall_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.loop_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.routed_offsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.read_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.tester_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.grid_col' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.grid_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.grid_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.coloring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.finite_points' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.point_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.point_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.open_hole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.realized_testers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.thick_tiles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.extension_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.thick_properties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.connected_interior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.expand_plan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.polygon_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.disjoint_slits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.reaches_exterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.skeleton_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.glued_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.share_fits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.branch_plan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.faces_layout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.faces_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.faces_slits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Net.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.strand_net' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.frame_net' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.crossing_net' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.network_net' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.network_plan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.network_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.polygon_charts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.normalized_mesh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.thickened_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.cover_iff_clique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.finite_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.executable_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.emitted_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.emitted_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.scale_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.allocate_boxes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.cut_equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.oracle_decides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.cut_count_decides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.geometric_diameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.cut_diameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.compiler_diameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Frame.frame_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Frame.physical_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Frame.three_required' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Frame.frame_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.bypass_corner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.face_components' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.original_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.window_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.window_candidates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.candidate_incidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.patch_atom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.patch_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Exchange.supported_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Exchange.boundary_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Exchange.division_exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Exchange.support_exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Exchange.support_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Obstruction.no_gain' depends on axioms: [propext, Quot.sound]
+'SmallCover.Draft.Obstruction.frequency_two' depends on axioms: [propext, Quot.sound]
+'SmallCover.Draft.Obstruction.full_bipartite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Obstruction.unbounded_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Obstruction.extended_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Density.Walk.volume' depends on axioms: [propext, Quot.sound]
+'SmallCover.Draft.Density.Walk.follow' depends on axioms: [propext, Quot.sound]
+'SmallCover.Draft.Density.witness_bridge' depends on axioms: [propext, Quot.sound]
+'SmallCover.Draft.Density.Shallow.zone_disjoint' depends on axioms: [propext, Quot.sound]
+'SmallCover.Draft.Density.Shallow.no_third' depends on axioms: [propext, Quot.sound]
+'SmallCover.Draft.Density.Shallow.other_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Density.routed_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Density.support_minor_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.reconnect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.bridge_frontier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.inner_member' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.cut_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.bridge_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.grow_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.bars_exist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.link_junction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.only_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.choose_crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.extend_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.spanning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.right_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.bar_restore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.single_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.all_budgets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.simplify_polygon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.normalize_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.strips_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.attach_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.build_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.simplify_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.graph_suitable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.simple_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.simple_diameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.simple_oracle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.simple_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.simple_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.simple_scale_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Bars.ring_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Cuts.filled_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Cuts.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Cuts.connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.vertical_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.first_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Cycles.top_link' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Cycles.banks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Cycles.lower_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Cycles.one_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Cycles.cut_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Cycles.four_per_hole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.nearby_sector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.connected_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Cycles.pieces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Cycles.opening' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Cycles.exact_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.roof_bar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.marked_channels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.column_filter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.free_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Ready.scanned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Ready.drawn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.opening_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.hit_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.open_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.marked_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Surgery.Demo.demo_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Events.mesh_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Events.mesh_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Events.mesh_occupied' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Events.event_components' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Trials.update_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Trials.fair_ticket' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.constructed_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.width_den_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.hull_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.rational_mesh_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Collars.shell_atoms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Collars.outer_projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.Atoms.selected_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.Atoms.schedule_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.halo_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Planar.exact_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Exchange.district_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Density.planar_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.solver' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Reuse.Template.price_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.strict_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.vertices_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.printed_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.printed_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.strict_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Grid.Atoms.stream_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Collars.shell_stream' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Ray.spatial_listing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.History.draw_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.History.charged_history' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.tube_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.tube_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.tube_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.reconstructed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.edges_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.assemble_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.assemble_halo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.all_planes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Marked.section_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.clip_and_copy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.shifted_listing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Planar.tile_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Planar.tile_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.connected_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Reuse.shift_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Reuse.shift_sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Reuse.token_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Reuse.table_replay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Reuse.solution_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Ray.parity_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Ray.polygon_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Ray.vertical_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Ray.embedded_scan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.MeshInput.table_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.MeshInput.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.MeshInput.overall_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.MeshInput.from_triangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.MeshInput.triangle_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.physical_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.embedded_sweep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.OverlayProof.diagram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.OverlayProof.verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.embedded_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Reuse.embedded_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.write_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.buy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.disco_eptas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.connected_eptas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Complex3.detour' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Complex3.star_of_faces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.conforming_tubes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.direction_of_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.PairOutput.marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Splitter.price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.split_and_copy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.grid_listing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.extends_across' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.closed_section' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.cluster_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.same_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.has_match' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Halves.patch_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Halves.patch_shell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.incidence_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.HalfClip.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.half_clip_and_copy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.independent_listing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.representatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.represent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.cited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.marked.rim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.triangular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.final_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.exit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.Path.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.common' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.proper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.generic_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.dense_rim' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.mesh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.sample_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.output_mesh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.project_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.box_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.union_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Fans.uniform' depends on axioms: [propext, Quot.sound]
+'SmallCover.Draft.Stars.Fans.thickening' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Transfer.copy_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Transfer.copy_down' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Transfer.same_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Transfer.valid_colors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Transfer.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Transfer.both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Transfer.value_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Transfer.polyTime' depends on axioms: [propext, Quot.sound]
+'SmallCover.Draft.Stars.Transfer.below_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.Citations.unit_convert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.Citations.pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.Citations.represent_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.Citations.weaker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.Citations.squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.Citations.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.Citations.papers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.Citations.local_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.Citations.connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.Citations.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Lattice.boxed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Lattice.representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Lattice.Barvinok.exactCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.regroup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.traversal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.exact_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.active' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.Routine.process_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.Routine.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.transform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.listing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.normal_of_solid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.cap_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.clip_solid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.constructed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Clip.Position.Raw.physical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.Stretch.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.Stretch.Model.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.Stretch.projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.Stretch.Model.direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.Stretch.effective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.Stretch.sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.Stretch.incident_iff' depends on axioms: [propext, Quot.sound]
+'SmallCover.Draft.Logic.Stretch.translated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.Stretch.universe_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.Stretch.FixedClass.recursive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.Stretch.FixedClass.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.Stretch.FixedClass.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Logic.Stretch.FixedClass.parameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Vegas.section_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Vegas.active_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Vegas.shifted_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Vegas.query' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Vegas.start_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Vegas.per_trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Vegas.table_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Vegas.scan_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Vegas.verify_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Vegas.stop_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.View.describes.links' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.View.describes.batch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.View.describes.local_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.View.endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.View.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.View.section_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Rim.honest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Rim.reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Hardness.connected_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Hardness.section_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Hardness.section_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Mesh.Hardness.corollary_thirty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.Citations.to_square_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.Citations.effective_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Scheme.Citations.section_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.Walk.scan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.Walk.exact_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.Walk.distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.Walk.access' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.Walk.range_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.Walk.once' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.Table.at_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.Table.at_access' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.View.read_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.View.testWall_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.View.describes.decode_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.View.describes.patches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.View.describes.edge_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.Walk.material_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.View.compact_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Panels.Scratch.space' depends on axioms: [propext, Quot.sound]
+'SmallCover.Draft.Panels.Scratch.degree' depends on axioms: [propext, Quot.sound]
+'SmallCover.Draft.Panels.View.linear_voxel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Stars.Transfer.optimal_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Material.connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Material.disconnected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Material.output_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Material.output_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Material.output_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Material.upgrade' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Material.grid_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Material.grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Material.disco_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SmallCover.Draft.Material.planar' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS Audit.lean
+
+Examples.lean
+PASS Examples.lean
+
+Run.lean
+(2908, 744450, 80840, [((-28940417, 29870975), -28382079, 30429313)])
+(2, 40, 31)
+5
+{ budget := 2,
+  denominator := 160,
+  faces := [((0, 0), 64, 32),
+            ((96, 0), 320, 32),
+            ((0, 128), 64, 160),
+            ((96, 128), 320, 160),
+            ((0, 0), 64, 160),
+            ((256, 0), 320, 160),
+            ((64, 0), 96, 32),
+            ((64, 128), 67, 160),
+            ((69, 128), 96, 160)] }
+[16, 8]
+PASS Run.lean
+
+Regression.lean
+k=2, edges=1, budget=2908, denominator=744450, faces=80840
+k=2, edges=0, budget=2908, denominator=744450, faces=80844
+Frame with one hole, K=2. Tree has 16 bars and 15 links.
+First hit at 5 in mesh units. Emitted 9 rectangles over 160.
+Empty family preserved all four original faces after scaling.
+Rational corner signs, low turn and common denominator passed.
+Full marked grid, polygon and tetrahedron passed.
+All nine shifts, a unique minimum and a nine-way tie passed.
+PASS Regression.lean
+
+External.lean
+See external.txt for complete standard output.
+PASS External.lean
+
+Statements.lean
+See statements.txt for complete standard output.
+PASS Statements.lean
+
+Reader checks
+PASS all 84 Lean entry points in README.md
